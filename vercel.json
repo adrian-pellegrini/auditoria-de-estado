@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
   "functions": {
     "server.js": {
       "includeFiles": "{seed.sql,seed_federal.sql,seed_poder.sql,schema.sql,public/**}"

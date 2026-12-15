@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -309,18 +310,49 @@ export function createApp({
   repository,
   corsOrigin = process.env.CORS_ORIGIN || '*',
   activeStorage = 'custom',
+  readOnly = process.env.READ_ONLY_MODE === 'true',
+  adminToken = process.env.ADMIN_API_TOKEN || '',
 }) {
   const app = express();
+  app.disable('x-powered-by');
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
 
   app.use(
     cors({
       origin: corsOrigin,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      methods: ['GET', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(express.static(PUBLIC_DIR));
+
+  function requireWriteAccess(req, res, next) {
+    if (!readOnly && !adminToken) {
+      return next();
+    }
+    if (adminToken) {
+      const header = req.headers.authorization || '';
+      const provided = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+      const expectedBuf = Buffer.from(adminToken);
+      const providedBuf = Buffer.from(provided);
+      if (
+        providedBuf.length === expectedBuf.length &&
+        crypto.timingSafeEqual(providedBuf, expectedBuf)
+      ) {
+        return next();
+      }
+    }
+    return res.status(403).json({
+      error: 'La instancia pública opera en modo solo lectura.',
+    });
+  }
 
   // Ruta limpia dedicada para el Mapa del Poder Real del Estado (totalmente aparte del Radar Forense)
   app.get('/poder', (_req, res) => {
@@ -401,7 +433,7 @@ export function createApp({
   });
 
   // 3a. Alta de nuevo organismo (nodo)
-  app.post('/api/organismos', async (req, res, next) => {
+  app.post('/api/organismos', requireWriteAccess, async (req, res, next) => {
     try {
       const { errores, data } = validarOrganismoPayload(req.body);
       if (errores.length > 0) {
@@ -416,7 +448,7 @@ export function createApp({
   });
 
   // 3b. Alta de nueva relación dirigida (arista)
-  app.post('/api/relaciones', async (req, res, next) => {
+  app.post('/api/relaciones', requireWriteAccess, async (req, res, next) => {
     try {
       const { errores, data } = validarRelacionPayload(req.body);
       if (errores.length > 0) {
@@ -481,7 +513,7 @@ export function createApp({
     }
   });
 
-  app.post('/api/poder/relaciones', async (req, res, next) => {
+  app.post('/api/poder/relaciones', requireWriteAccess, async (req, res, next) => {
     try {
       const { errores, data } = validarRelacionPoderPayload(req.body);
       if (errores.length > 0) {
@@ -524,19 +556,16 @@ export function createApp({
     if (err.code === '23505') {
       return res.status(409).json({
         error: 'La relación ya existe con el mismo origen, destino, capa y subtipo.',
-        detalle: err.detail || err.message,
       });
     }
     if (err.code === '23503') {
       return res.status(404).json({
         error: 'Referencia inválida a un organismo inexistente.',
-        detalle: err.detail || err.message,
       });
     }
     if (err.code === '23514' || err.code === '22P02') {
       return res.status(400).json({
         error: 'Violación de restricción de integridad en base de datos.',
-        detalle: err.message,
       });
     }
 

@@ -3,13 +3,15 @@
  * Conectado en vivo a la API PostgreSQL/Express de Fase 1 + Trazabilidad Agente 6.
  */
 
-const DEFAULT_API_BASE =
-  typeof window !== 'undefined'
-    ? window.MAPA_ESTADO_API_URL ??
-      (window.location.protocol.startsWith('http') && window.location.port === '3001'
-        ? ''
-        : 'http://localhost:3001')
-    : 'http://localhost:3001';
+export function resolveDefaultApiBase(win = typeof window !== 'undefined' ? window : undefined) {
+  if (!win) return 'http://localhost:3001';
+  if (win.MAPA_ESTADO_API_URL !== undefined && win.MAPA_ESTADO_API_URL !== null) {
+    return win.MAPA_ESTADO_API_URL;
+  }
+  return win.location?.protocol?.startsWith('http') ? '' : 'http://localhost:3001';
+}
+
+const DEFAULT_API_BASE = resolveDefaultApiBase();
 
 export const LAYER_META = Object.freeze({
   jerarquia: { label: 'Jerarquía', color: '#38bdf8', verb: 'conduce orgánicamente a' },

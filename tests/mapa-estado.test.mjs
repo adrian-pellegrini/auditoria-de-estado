@@ -21,6 +21,7 @@ import {
   escapeHtml,
   sanitizeHttpUrl,
   renderSourceLinkHtml,
+  resolveDefaultApiBase,
 } from '../public/app.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1155,4 +1156,54 @@ test('Capa fondos_discrecionales cubre ATN, Art. 37, SIDE, fideicomisos y provin
   assert.ok(sideAlert, 'PRES -> SIDE (gastos reservados) debe disparar alerta de opacidad discrecional');
   assert.equal(sideAlert.severidad, 'critica');
   assert.match(sideAlert.titulo, /fondos discrecionales/i);
+});
+
+test('resolveDefaultApiBase usa mismo origen en cualquier dominio HTTP/HTTPS y fallback solo en file://', () => {
+  assert.equal(
+    resolveDefaultApiBase({ location: { protocol: 'https:', port: '' } }),
+    ''
+  );
+  assert.equal(
+    resolveDefaultApiBase({ location: { protocol: 'http:', port: '8080' } }),
+    ''
+  );
+  assert.equal(
+    resolveDefaultApiBase({ location: { protocol: 'file:', port: '' } }),
+    'http://localhost:3001'
+  );
+  assert.equal(
+    resolveDefaultApiBase({
+      MAPA_ESTADO_API_URL: 'https://api.custom.ar',
+      location: { protocol: 'https:', port: '' },
+    }),
+    'https://api.custom.ar'
+  );
+});
+
+test('API en modo readOnly bloquea escrituras POST con 403 y envía headers de seguridad', async () => {
+  const repository = createMemoryRepositoryFromSeed();
+  const app = createApp({ repository, readOnly: true, activeStorage: 'postgres' });
+  const srv = app.listen(0);
+  const { port } = srv.address();
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const healthRes = await fetch(`${base}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-powered-by'), null);
+    const healthBody = await healthRes.json();
+    assert.equal(healthBody.storage, 'postgres');
+
+    for (const endpoint of ['/api/organismos', '/api/relaciones', '/api/poder/relaciones']) {
+      const res = await fetch(`${base}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      assert.equal(res.status, 403, `${endpoint} debe devolver 403 en modo readOnly`);
+    }
+  } finally {
+    srv.close();
+  }
 });
