@@ -542,42 +542,58 @@ export function createApp({ repository, corsOrigin = process.env.CORS_ORIGIN || 
   return app;
 }
 
+export async function initRepository() {
+  const storageMode = (process.env.STORAGE_MODE || 'auto').toLowerCase();
+  const hasDatabaseUrl = Boolean(process.env.DATABASE_URL || process.env.PGHOST);
+
+  if (storageMode === 'memory' || (!hasDatabaseUrl && storageMode !== 'postgres')) {
+    return {
+      pool: null,
+      repository: createMemoryRepositoryFromSeed(),
+      activeStorage: 'memory-seed',
+    };
+  }
+
+  const pool = createPool();
+  const pgRepo = createPostgresRepository(pool);
+  try {
+    await pgRepo.ping();
+    return { pool, repository: pgRepo, activeStorage: 'postgres' };
+  } catch (err) {
+    if (storageMode === 'postgres') {
+      await pool.end().catch(() => {});
+      throw err;
+    }
+    console.warn(
+      `[mapa-estado-api] PostgreSQL no disponible (${err.code || err.message}). ` +
+        'Iniciando en modo sandbox en memoria cargado desde seed.sql.'
+    );
+    await pool.end().catch(() => {});
+    return {
+      pool: null,
+      repository: createMemoryRepositoryFromSeed(),
+      activeStorage: 'memory-seed',
+    };
+  }
+}
+
 // Arranque directo si se ejecuta `node server.js`
 const isDirectExecution =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
+let defaultApp = null;
+
 if (isDirectExecution) {
   const port = Number(process.env.PORT || 3001);
-  const storageMode = (process.env.STORAGE_MODE || 'auto').toLowerCase();
-
   let pool = null;
   let repository = null;
-  let activeStorage = 'postgres';
+  let activeStorage = 'memory-seed';
 
-  if (storageMode === 'memory') {
-    repository = createMemoryRepositoryFromSeed();
-    activeStorage = 'memory-seed';
-  } else {
-    pool = createPool();
-    const pgRepo = createPostgresRepository(pool);
-    try {
-      await pgRepo.ping();
-      repository = pgRepo;
-    } catch (err) {
-      if (storageMode === 'postgres') {
-        console.error('[mapa-estado-api] No se pudo conectar a PostgreSQL:', err.message);
-        await pool.end();
-        process.exit(1);
-      }
-      console.warn(
-        `[mapa-estado-api] PostgreSQL no disponible (${err.code || err.message}). ` +
-          'Iniciando en modo sandbox en memoria cargado desde seed.sql.'
-      );
-      await pool.end();
-      pool = null;
-      repository = createMemoryRepositoryFromSeed();
-      activeStorage = 'memory-seed';
-    }
+  try {
+    ({ pool, repository, activeStorage } = await initRepository());
+  } catch (err) {
+    console.error('[mapa-estado-api] No se pudo conectar a PostgreSQL:', err.message);
+    process.exit(1);
   }
 
   const app = createApp({ repository });
@@ -598,4 +614,9 @@ if (isDirectExecution) {
 
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
+} else if (process.env.VERCEL) {
+  const { repository } = await initRepository();
+  defaultApp = createApp({ repository });
 }
+
+export default defaultApp;
