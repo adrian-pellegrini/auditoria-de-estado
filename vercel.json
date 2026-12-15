@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/poder", "destination": "/poder.html" },
+    { "source": "/api/(.*)", "destination": "/api/index.js" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{seed.sql,seed_federal.sql,seed_poder.sql,schema.sql}"
+    }
+  }
+}
