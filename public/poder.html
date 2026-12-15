@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa del Poder Real del Estado Argentino — Arquitectura Constitucional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./poder.css" />
+    <script src="https://d3js.org/d3.v7.min.js" defer></script>
+    <script type="module" src="./poder.js"></script>
+  </head>
+  <body class="power-app" data-mode="mapa">
+    <div class="app-shell">
+      <!-- ==================== 1. BARRA SUPERIOR ==================== -->
+      <header class="topbar power-topbar" role="banner">
+        <div class="topbar-left">
+          <div class="brand-mark power-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18" />
+              <path d="M5 7h14" />
+              <path d="m5 7-2 6h4l-2-6Z" />
+              <path d="m19 7-2 6h4l-2-6Z" />
+              <path d="M8 21h8" />
+            </svg>
+          </div>
+          <div class="brand-stack">
+            <div class="brand-title-row">
+              <h1>Poder Real del Estado</h1>
+              <span id="connection-status" class="status-pill status-loading" role="status" aria-live="polite">
+                Conectando...
+              </span>
+            </div>
+            <nav class="breadcrumb-nav" aria-label="Ruta institucional de poder">
+              <ol id="breadcrumb-list" class="breadcrumb-list"></ol>
+            </nav>
+          </div>
+        </div>
+
+        <!-- INTERRUPTOR DOBLE MODO PROPIO -->
+        <div class="mode-switcher" role="group" aria-label="Modo del Mapa de Poder Real">
+          <button
+            type="button"
+            id="btn-mode-mapa"
+            class="mode-btn is-active"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+            </svg>
+            <span>Mapa de Poder</span>
+          </button>
+          <button
+            type="button"
+            id="btn-mode-analisis"
+            class="mode-btn mode-btn-power-analysis"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 4 3 5-6" />
+            </svg>
+            <span>Análisis y Ranking</span>
+            <span id="findings-badge" class="mode-count" hidden>0</span>
+          </button>
+        </div>
+
+        <!-- CONTROLES DERECHOS -->
+        <div class="topbar-actions">
+          <button type="button" id="btn-up-level" class="btn btn-secondary" disabled title="Subir al nivel superior">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+            </svg>
+            <span>Subir</span>
+          </button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Buscar organismo..."
+              autocomplete="off"
+              aria-label="Buscar organismo en la base compartida"
+            />
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+
+          <a href="/" class="btn btn-radar-switch" title="Volver al Radar Forense (Fondos y Auditoría)">
+            <span>Radar Forense</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
+
+          <button type="button" id="btn-open-modal" class="btn btn-power-primary">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Cargar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 2. CUERPO PRINCIPAL ==================== -->
+      <main class="workspace">
+        <section class="graph-stage power-stage" aria-label="Lienzo interactivo del Mapa del Poder Real">
+          <svg id="graph-svg" role="img" aria-label="Grafo del Poder Real del Estado Argentino"></svg>
+
+          <!-- FILTROS DE DIMENSIONES DE PODER + RÉGIMEN DE RATIFICACIÓN -->
+          <div class="floating-layers power-layers" role="group" aria-label="Dimensiones de poder real">
+            <span class="floating-label">Dimensiones</span>
+            <label class="layer-toggle dim-toggle-normativa">
+              <input type="checkbox" value="normativa" checked />
+              <span class="layer-dot"></span>
+              <span>Normativa y Códigos</span>
+              <span class="layer-count" data-count-dim="normativa">0</span>
+            </label>
+            <label class="layer-toggle dim-toggle-designacion_remocion">
+              <input type="checkbox" value="designacion_remocion" checked />
+              <span class="layer-dot"></span>
+              <span>Designación / Remoción</span>
+              <span class="layer-count" data-count-dim="designacion_remocion">0</span>
+            </label>
+            <label class="layer-toggle dim-toggle-contrapeso_veto">
+              <input type="checkbox" value="contrapeso_veto" checked />
+              <span class="layer-dot"></span>
+              <span>Contrapesos y Veto</span>
+              <span class="layer-count" data-count-dim="contrapeso_veto">0</span>
+            </label>
+            <label class="layer-toggle dim-toggle-coercion_fiscal">
+              <input type="checkbox" value="coercion_fiscal" checked />
+              <span class="layer-dot"></span>
+              <span>Palanca Fiscal</span>
+              <span class="layer-count" data-count-dim="coercion_fiscal">0</span>
+            </label>
+            <label class="layer-toggle dim-toggle-influencia_externa">
+              <input type="checkbox" value="influencia_externa" checked />
+              <span class="layer-dot"></span>
+              <span>Presión Externa</span>
+              <span class="layer-count" data-count-dim="influencia_externa">0</span>
+            </label>
+
+            <div class="ratification-filter" role="group" aria-label="Filtro por ratificación">
+              <span class="floating-label">Régimen</span>
+              <div class="regime-pills">
+                <button type="button" class="regime-pill is-active" data-regime="all">Todos</button>
+                <button type="button" class="regime-pill" data-regime="directo" title="Normas o facultades que rigen directo sin ratificación (línea sólida)">
+                  Directo
+                </button>
+                <button type="button" class="regime-pill" data-regime="ratificacion" title="Requieren ratificación provincial, acuerdo del Senado o rechazo bicameral (línea punteada)">
+                  Con ratificación
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTROLES DE ZOOM Y VISTA -->
+          <div class="floating-zoom" role="toolbar" aria-label="Controles de cámara">
+            <button type="button" id="btn-zoom-in" class="icon-btn" title="Acercar" aria-label="Acercar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <button type="button" id="btn-zoom-out" class="icon-btn" title="Alejar" aria-label="Alejar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14" /></svg>
+            </button>
+            <button type="button" id="btn-fit" class="zoom-text-btn" title="Centrar vista">Centrar</button>
+            <button type="button" id="btn-toggle-network" class="zoom-text-btn" title="Ver la red completa de todos los actores con relaciones de poder">
+              <span id="label-toggle-network">Red completa de poder</span>
+            </button>
+          </div>
+
+          <!-- LEYENDA COMPACTA -->
+          <div class="floating-legend" aria-label="Referencias visuales">
+            <div class="legend-item">
+              <span class="legend-line-solid"></span>
+              <span>Aplica directo</span>
+            </div>
+            <span class="legend-sep">|</span>
+            <div class="legend-item">
+              <span class="legend-line-dashed"></span>
+              <span>Requiere ratificación</span>
+            </div>
+            <span class="legend-sep">|</span>
+            <div class="legend-item">
+              <span class="legend-arrow-sample">A ──▶ B</span>
+              <span>A ejerce sobre B</span>
+            </div>
+            <span class="legend-sep">|</span>
+            <span id="view-stats" class="meta-mono">0 nodos · 0 vínculos</span>
+          </div>
+
+          <!-- BANNER DE ERROR -->
+          <div id="stage-banner" class="stage-banner" hidden role="alert">
+            <span id="stage-banner-text"></span>
+            <button type="button" id="btn-retry-load" class="btn btn-secondary btn-sm">Reintentar</button>
+          </div>
+
+          <!-- TOOLTIP FLOTANTE -->
+          <div id="graph-tooltip" class="graph-tooltip" hidden></div>
+        </section>
+
+        <!-- ==================== 3. PANEL LATERAL DERECHO ==================== -->
+        <aside class="sidebar" aria-label="Panel lateral de poder real y análisis">
+          <!-- MODO MAPA: INSPECTOR DE PODER -->
+          <div id="panel-mapa" class="sidebar-view">
+            <div class="sidebar-header">
+              <h2>Inspector de Poder Real</h2>
+              <span id="current-level-tag" class="meta-mono">Tablero macro</span>
+            </div>
+            <div id="inspector-content" class="sidebar-body"></div>
+          </div>
+
+          <!-- MODO ANÁLISIS Y RANKING -->
+          <div id="panel-analisis" class="sidebar-view" hidden>
+            <div class="sidebar-header sidebar-header-power">
+              <h2>Análisis y Ranking de Poder</h2>
+              <div class="audit-header-actions">
+                <button type="button" id="btn-clear-finding" class="btn-link" hidden>Ver todo</button>
+                <button type="button" id="btn-refresh-analysis" class="btn btn-secondary btn-sm">Recalcular</button>
+              </div>
+            </div>
+            <div id="analysis-summary" class="audit-summary"></div>
+            <div id="finding-detail" class="audit-detail" hidden></div>
+            <div id="analysis-body" class="sidebar-body"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ==================== MODAL DE CARGA RÁPIDA ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="quick-add-modal"
+        class="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-header">
+          <h2 id="modal-title">Cargar en Mapa del Poder Real (BD compartida)</h2>
+          <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Cerrar modal">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="modal-tabs" role="tablist" aria-label="Tipo de registro">
+          <button
+            type="button"
+            id="tab-poder"
+            class="modal-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="form-poder"
+          >
+            Nueva relación de poder
+          </button>
+          <button
+            type="button"
+            id="tab-organismo"
+            class="modal-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="form-organismo"
+          >
+            Nuevo organismo (compartido)
+          </button>
+        </div>
+
+        <div id="modal-feedback" class="modal-feedback" hidden role="alert"></div>
+
+        <!-- FORMULARIO RELACIÓN DE PODER -->
+        <form id="form-poder" class="modal-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pow-origen">Actor que ejerce poder *</label>
+              <select id="pow-origen" name="origen_id" required></select>
+            </div>
+
+            <div class="field">
+              <label for="pow-destino">Actor sobre el que recae *</label>
+              <select id="pow-destino" name="destino_id" required></select>
+            </div>
+
+            <div class="field">
+              <label for="pow-dimension">Dimensión de poder *</label>
+              <select id="pow-dimension" name="dimension" required>
+                <option value="normativa">Normativa y Códigos</option>
+                <option value="designacion_remocion">Designación y Remoción</option>
+                <option value="contrapeso_veto">Contrapesos y Veto</option>
+                <option value="coercion_fiscal">Palanca Fiscal</option>
+                <option value="influencia_externa">Presión Externa</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pow-subtipo">Subtipo *</label>
+              <input type="text" id="pow-subtipo" name="subtipo" list="subtipos-poder" required placeholder="Ej: codigo_de_fondo" autocomplete="off" />
+              <datalist id="subtipos-poder">
+                <option value="codigo_de_fondo"></option>
+                <option value="ley_convenio_adhesion"></option>
+                <option value="dnu_delegacion_legislativa"></option>
+                <option value="nombramiento_remocion_directa"></option>
+                <option value="acuerdo_dos_tercios"></option>
+                <option value="control_constitucionalidad"></option>
+                <option value="veto_legislativo"></option>
+                <option value="atn_y_autorizacion_deuda"></option>
+                <option value="condicionalidad_macroeconomica"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="pow-peso">Peso de poder (1 a 5) *</label>
+              <input type="number" id="pow-peso" name="peso_poder" min="1" max="5" value="4" required />
+            </div>
+
+            <div class="field">
+              <label class="checkbox-inline" style="margin-top: 22px;">
+                <input type="checkbox" id="pow-ratificacion" name="requiere_ratificacion" />
+                <span>Requiere ratificación / acuerdo / adhesión</span>
+              </label>
+            </div>
+
+            <div class="field field-wide">
+              <label for="pow-mecanismo">Mecanismo constitucional / operativo</label>
+              <input type="text" id="pow-mecanismo" name="mecanismo_constitucional" placeholder="Ej: Requiere aprobación de 2/3 del Senado o adhesión de cada Legislatura" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="pow-fuente">Fuente normativa *</label>
+              <input type="text" id="pow-fuente" name="fuente_normativa" required placeholder="Ej: Constitución Nacional, Art. 75 inc. 12" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="pow-fuente-url">Enlace oficial (InfoLEG / BO)</label>
+              <input type="url" id="pow-fuente-url" name="fuente_url" placeholder="https://servicios.infoleg.gob.ar/..." autocomplete="off" />
+            </div>
+
+            <div class="field field-wide">
+              <label for="pow-descripcion">Descripción</label>
+              <textarea id="pow-descripcion" name="descripcion" rows="2" placeholder="Cómo opera en la práctica esta relación de poder..."></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+            <button type="submit" class="btn btn-power-primary" id="btn-submit-pow">Guardar relación de poder</button>
+          </div>
+        </form>
+
+        <!-- FORMULARIO ORGANISMO COMPARTIDO -->
+        <form id="form-organismo" class="modal-form" hidden novalidate>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="org-nombre">Nombre oficial *</label>
+              <input type="text" id="org-nombre" name="nombre" required placeholder="Ej: Consejo Federal de Inversiones" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="org-sigla">Sigla</label>
+              <input type="text" id="org-sigla" name="sigla" maxlength="32" placeholder="Ej: CFI" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="org-nivel">Nivel jerárquico *</label>
+              <select id="org-nivel" name="nivel_jerarquico" required>
+                <option value="1">1: Poder / Contenedor Federal</option>
+                <option value="2">2: Ministerio / Provincia / Control</option>
+                <option value="3" selected>3: Secretaría / Ente / Cámara</option>
+                <option value="4">4: Subsecretaría / Dirección / Organismo</option>
+                <option value="5">5: Fondo / Programa</option>
+                <option value="99">99: Organismo Externo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="org-tipo">Tipo institucional *</label>
+              <select id="org-tipo" name="tipo" required>
+                <option value="centralizado">Centralizado</option>
+                <option value="descentralizado">Descentralizado</option>
+                <option value="desconcentrado">Desconcentrado</option>
+                <option value="autarquico">Autárquico</option>
+                <option value="organo_control">Órgano de control</option>
+                <option value="jurisdiccion_provincial">Jurisdicción provincial / CABA</option>
+                <option value="organismo_provincial">Organismo provincial</option>
+                <option value="municipio">Municipio / Ciudad</option>
+                <option value="externo">Externo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="org-padre">Organismo contenedor (padre)</label>
+              <select id="org-padre" name="nodo_padre_id">
+                <option value="">Sin padre (raíz / externo)</option>
+              </select>
+            </div>
+
+            <div class="field field-wide">
+              <label for="org-descripcion">Descripción</label>
+              <textarea id="org-descripcion" name="descripcion" rows="2" placeholder="Rol institucional y competencias..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="org-fuente">Fuente normativa</label>
+              <input type="text" id="org-fuente" name="fuente_normativa" placeholder="Ej: Constitución Nacional, Art. 121" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="org-fuente-url">Enlace oficial (InfoLEG)</label>
+              <input type="url" id="org-fuente-url" name="fuente_url" placeholder="https://servicios.infoleg.gob.ar/..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+            <button type="submit" class="btn btn-power-primary" id="btn-submit-org">Guardar en tabla compartida</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

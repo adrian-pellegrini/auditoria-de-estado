@@ -1,0 +1,652 @@
+/* ============================================================================
+   MAPA DEL PODER REAL DEL ESTADO — ESTILOS ESPECÍFICOS (sobre base styles.css)
+   Identidad distintiva: Obsidian + Ámbar Constitucional / 5 Dimensiones de Poder
+   ============================================================================ */
+
+.power-app {
+  --dim-normativa: #38bdf8;
+  --dim-designacion: #f59e0b;
+  --dim-contrapeso: #fb7185;
+  --dim-fiscal: #34d399;
+  --dim-externa: #e879f9;
+  --power-gold: #f59e0b;
+  --power-gold-soft: rgba(245, 158, 11, 0.14);
+  --power-gold-border: rgba(245, 158, 11, 0.45);
+}
+
+.power-topbar {
+  border-bottom-color: rgba(245, 158, 11, 0.24);
+  max-width: 100vw;
+  overflow: hidden;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.power-topbar .topbar-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.power-topbar .brand-stack {
+  min-width: 0;
+}
+
+.power-topbar .brand-title-row {
+  min-width: 0;
+}
+
+.power-topbar .brand-title-row h1 {
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.power-topbar .status-pill {
+  white-space: nowrap;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.power-topbar .topbar-actions {
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.power-topbar .search-box {
+  width: 165px;
+  min-width: 120px;
+}
+
+.power-topbar .mode-btn {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
+.power-topbar .btn {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1240px) and (min-width: 1061px) {
+  .power-topbar .status-pill {
+    display: none;
+  }
+  .power-topbar .search-box {
+    width: 140px;
+  }
+  .power-app .workspace {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+@media (max-width: 1060px) {
+  .power-topbar .status-pill {
+    display: none;
+  }
+  .power-layers {
+    max-width: calc(100% - 24px);
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 6px 8px;
+  }
+  .power-layers .floating-label {
+    display: none;
+  }
+  .ratification-filter {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 8px;
+    border-top: none;
+    border-left: 1px solid rgba(148, 163, 184, 0.2);
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .regime-pills {
+    flex-wrap: nowrap;
+  }
+}
+
+.power-app[data-mode='analisis'] .power-topbar {
+  border-bottom-color: var(--power-gold-border);
+}
+
+.power-brand-mark {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+}
+
+.btn-power-primary {
+  background: #f59e0b;
+  color: #020617;
+  font-weight: 700;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+}
+
+.btn-power-primary:hover:not(:disabled) {
+  background: #fbbf24;
+  color: #020617;
+}
+
+.btn-radar-switch {
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-radar-switch:hover {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.mode-btn-power-analysis.is-active {
+  background: var(--power-gold-soft);
+  color: #fde68a;
+  border-color: var(--power-gold-border);
+}
+
+.power-app .mode-count {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+}
+
+.sidebar-header-power {
+  border-bottom-color: rgba(245, 158, 11, 0.28);
+}
+
+.power-stage {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(245, 158, 11, 0.06), transparent 45%),
+    radial-gradient(circle at 78% 82%, rgba(56, 189, 248, 0.05), transparent 48%),
+    #020617;
+}
+
+/* Dimensiones flotantes */
+.power-layers {
+  gap: 6px;
+  max-width: 245px;
+}
+
+.dim-toggle-normativa .layer-dot { background: var(--dim-normativa); }
+.dim-toggle-designacion_remocion .layer-dot { background: var(--dim-designacion); }
+.dim-toggle-contrapeso_veto .layer-dot { background: var(--dim-contrapeso); }
+.dim-toggle-coercion_fiscal .layer-dot { background: var(--dim-fiscal); }
+.dim-toggle-influencia_externa .layer-dot { background: var(--dim-externa); }
+
+.ratification-filter {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.regime-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.regime-pill {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.88);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.regime-pill:hover {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #f8fafc;
+}
+
+.regime-pill.is-active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+/* Leyenda de líneas directa vs ratificación */
+.legend-line-solid {
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  background: #fbbf24;
+  border-radius: 2px;
+}
+
+.legend-line-dashed {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed #38bdf8;
+}
+
+/* Badges de régimen constitucional */
+.badge-regime-directo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.badge-regime-ratif {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.mechanism-note {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+/* Tarjetas de Ranking de Poder Real */
+.ranking-section {
+  margin-bottom: 16px;
+}
+
+.ranking-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ranking-row {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ranking-row:hover {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(30, 41, 59, 0.75);
+}
+
+.ranking-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.ranking-actor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ranking-pos {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #fbbf24;
+  font-weight: 600;
+  min-width: 18px;
+}
+
+.ranking-sigla {
+  font-weight: 600;
+  color: #f8fafc;
+  font-size: 12.5px;
+}
+
+.ranking-name {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-metrics {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.metric-out { color: #fbbf24; }
+.metric-in { color: #fb7185; }
+.metric-net-pos { color: #34d399; }
+.metric-net-neg { color: #94a3b8; }
+
+.ranking-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.bar-track {
+  height: 5px;
+  background: rgba(148, 163, 184, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill-out {
+  height: 100%;
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+  border-radius: 999px;
+}
+
+.bar-fill-in {
+  height: 100%;
+  background: linear-gradient(90deg, #e11d48, #fb7185);
+  border-radius: 999px;
+}
+
+/* Power KPI Grid en Inspector */
+.power-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.power-kpi {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 7px 8px;
+  text-align: center;
+}
+
+.power-kpi-val {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.power-kpi-lbl {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.finding-card {
+  width: 100%;
+  text-align: left;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: inherit;
+  transition: all 140ms ease;
+}
+
+.finding-card.sev-critica {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(127, 29, 29, 0.16);
+}
+.finding-card.sev-alta {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(120, 53, 15, 0.14);
+}
+.finding-card.sev-media {
+  border-color: rgba(56, 189, 248, 0.38);
+  background: rgba(12, 74, 110, 0.14);
+}
+
+.finding-card:hover,
+.finding-card.is-selected {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.finding-card-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  margin: 4px 0;
+  line-height: 1.35;
+}
+
+.finding-card-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* Tarjetas e Inspector de Poder Real */
+.quick-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.quick-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.quick-chip:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(30, 41, 59, 0.88);
+}
+
+.quick-chip span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #fbbf24;
+}
+
+.inspector-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inspector-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspector-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.28;
+}
+
+.inspector-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.inspector-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.inspector-source-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.inspector-section {
+  margin-top: 4px;
+}
+
+.inspector-section h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.inspector-muted {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.relation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.relation-card {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 10px;
+  padding: 9px 10px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.relation-card:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(30, 41, 59, 0.72);
+}
+
+.relation-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.relation-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(2, 6, 23, 0.55);
+}
+
+.relation-target {
+  font-size: 12.5px;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.relation-source {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.search-empty {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.tooltip-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #f8fafc;
+  margin-bottom: 2px;
+}
+
+.tooltip-sub {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.tooltip-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.audit-detail-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #fde68a;
+  margin-bottom: 5px;
+}
+
+.audit-detail-text {
+  margin: 0;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+

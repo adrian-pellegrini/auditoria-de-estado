@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mapa-estado-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mapa_estado_ar}
+      POSTGRES_USER: ${POSTGRES_USER:-mapa_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mapa_secret_local}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - mapa_estado_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./seed_federal.sql:/docker-entrypoint-initdb.d/03-seed-federal.sql:ro
+      - ./seed_poder.sql:/docker-entrypoint-initdb.d/04-seed-poder.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mapa_admin} -d ${POSTGRES_DB:-mapa_estado_ar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mapa_estado_pgdata:

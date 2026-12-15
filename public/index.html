@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estado Argentino — Explorador Multicapa y Auditoría Forense</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://d3js.org/d3.v7.min.js" defer></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body data-mode="exploracion">
+    <div class="app-shell">
+      <!-- ==================== 1. BARRA SUPERIOR ==================== -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <circle cx="12" cy="12" r="7" stroke-dasharray="3 3" />
+              <circle cx="12" cy="12" r="10" stroke-opacity="0.45" />
+            </svg>
+          </div>
+          <div class="brand-stack">
+            <div class="brand-title-row">
+              <h1>Estado Argentino</h1>
+              <span id="connection-status" class="status-pill status-loading" role="status" aria-live="polite">
+                Conectando...
+              </span>
+            </div>
+            <nav class="breadcrumb-nav" aria-label="Ruta jerárquica institucional">
+              <ol id="breadcrumb-list" class="breadcrumb-list"></ol>
+            </nav>
+          </div>
+        </div>
+
+        <!-- INTERRUPTOR DOBLE MODO -->
+        <div class="mode-switcher" role="group" aria-label="Modo de visualización">
+          <button
+            type="button"
+            id="btn-mode-exploracion"
+            class="mode-btn is-active"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <span>Exploración</span>
+          </button>
+          <button
+            type="button"
+            id="btn-mode-auditoria"
+            class="mode-btn mode-btn-audit"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3 3 7v5c0 5.2 3.8 8.9 9 10 5.2-1.1 9-4.8 9-10V7l-9-4Z" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span>Auditoría Forense</span>
+            <span id="audit-badge" class="mode-count" hidden>0</span>
+          </button>
+        </div>
+
+        <!-- CONTROLES DERECHOS: SUBIR NIVEL + BUSCADOR + CARGAR -->
+        <div class="topbar-actions">
+          <button type="button" id="btn-up-level" class="btn btn-secondary" disabled title="Subir al nivel superior">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+            </svg>
+            <span>Subir nivel</span>
+          </button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Buscar organismo..."
+              autocomplete="off"
+              aria-label="Buscar organismo"
+            />
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+
+          <a href="/poder" class="btn btn-app-switch" title="Abrir la vista independiente del Mapa del Poder Real del Estado">
+            <span>Poder Real</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
+
+          <button type="button" id="btn-open-modal" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Cargar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 2. CUERPO PRINCIPAL ==================== -->
+      <main class="workspace">
+        <section class="graph-stage" aria-label="Lienzo interactivo del multidígrafo">
+          <svg id="graph-svg" role="img" aria-label="Multidígrafo del Estado Argentino"></svg>
+
+          <!-- FILTROS DE CAPAS (FLOTANTE SUPERIOR IZQUIERDO) -->
+          <div class="floating-layers" role="group" aria-label="Filtros por capa">
+            <span class="floating-label">Capas</span>
+            <label class="layer-toggle layer-toggle-jerarquia">
+              <input type="checkbox" value="jerarquia" checked />
+              <svg class="layer-svg-icon" viewBox="-7 -7 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M0,-5 L5.2,4.4 H-5.2 Z" />
+                <path d="M-2.4,0.8 H2.4" />
+              </svg>
+              <span>Jerarquía</span>
+              <span class="layer-count" data-count-layer="jerarquia">0</span>
+            </label>
+            <label class="layer-toggle layer-toggle-fondos">
+              <input type="checkbox" value="fondos" checked />
+              <svg class="layer-svg-icon" viewBox="-7 -7 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M0,-5.4 V5.4" />
+                <path d="M3,-3 C2.6,-4.4 -2.8,-4.5 -2.8,-2.2 C-2.8,-0.2 3,-0.1 3,2.2 C3,4.5 -2.6,4.6 -3,2.8" />
+              </svg>
+              <span>Fondos</span>
+              <span class="layer-count" data-count-layer="fondos">0</span>
+            </label>
+            <label class="layer-toggle layer-toggle-fondos_discrecionales" title="Transferencias no automáticas, ATN, reasignaciones Art. 37, gastos reservados y convenios discrecionales">
+              <input type="checkbox" value="fondos_discrecionales" checked />
+              <svg class="layer-svg-icon" viewBox="-7 -7 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M-1.8,-5.2 V5.2" />
+                <path d="M0.8,-3 C0.4,-4.2 -4.2,-4.3 -4.2,-2.1 C-4.2,-0.2 0.8,-0.1 0.8,2.1 C0.8,4.3 -4,4.4 -4.4,2.7" />
+                <path d="M4.2,-4.4 V1.2" />
+                <circle cx="4.2" cy="3.8" r="0.7" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Fondos discrecionales</span>
+              <span class="layer-count" data-count-layer="fondos_discrecionales">0</span>
+            </label>
+            <label class="layer-toggle layer-toggle-control">
+              <input type="checkbox" value="control" checked />
+              <svg class="layer-svg-icon" viewBox="-7 -7 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M-5.6,0 Q0,-4.8 5.6,0 Q0,4.8 -5.6,0 Z" />
+                <circle cx="0" cy="0" r="1.7" />
+              </svg>
+              <span>Control</span>
+              <span class="layer-count" data-count-layer="control">0</span>
+            </label>
+            <label class="layer-toggle layer-toggle-influencia_externa">
+              <input type="checkbox" value="influencia_externa" checked />
+              <svg class="layer-svg-icon" viewBox="-7 -7 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="0" cy="0" r="4.8" />
+                <ellipse cx="0" cy="0" rx="2.2" ry="4.8" />
+                <path d="M-4.6,0 H4.6" />
+              </svg>
+              <span>Influencia externa</span>
+              <span class="layer-count" data-count-layer="influencia_externa">0</span>
+            </label>
+          </div>
+
+          <!-- CONTROLES DE ZOOM Y CENTRADO (FLOTANTE INFERIOR IZQUIERDO) -->
+          <div class="floating-zoom" role="toolbar" aria-label="Controles de cámara">
+            <button type="button" id="btn-zoom-in" class="icon-btn" title="Acercar" aria-label="Acercar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <button type="button" id="btn-zoom-out" class="icon-btn" title="Alejar" aria-label="Alejar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14" /></svg>
+            </button>
+            <button type="button" id="btn-fit" class="zoom-text-btn" title="Centrar vista">Centrar</button>
+            <button type="button" id="btn-toggle-flat" class="zoom-text-btn" title="Alternar entre Mamushka y grafo completo">
+              <span id="label-toggle-flat">Todo plano</span>
+            </button>
+          </div>
+
+          <!-- LEYENDA COMPACTA (FLOTANTE INFERIOR DERECHO) -->
+          <div class="floating-legend" aria-label="Referencias visuales">
+            <div class="legend-item">
+              <span class="legend-arrow-sample">A ──▶ B</span>
+              <span>A actúa/envía a B</span>
+            </div>
+            <span class="legend-sep">|</span>
+            <div class="legend-item">
+              <span class="legend-ring legend-ring-mamushka"></span>
+              <span>Doble clic: entrar (+N)</span>
+            </div>
+            <span class="legend-sep">|</span>
+            <span id="view-stats" class="meta-mono">0 nodos · 0 aristas</span>
+          </div>
+
+          <!-- BANNER DE ERROR DE RED -->
+          <div id="stage-banner" class="stage-banner" hidden role="alert">
+            <span id="stage-banner-text"></span>
+            <button type="button" id="btn-retry-load" class="btn btn-secondary btn-sm">Reintentar</button>
+          </div>
+
+          <!-- TOOLTIP FLOTANTE PARA ARISTAS Y NODOS -->
+          <div id="graph-tooltip" class="graph-tooltip" hidden></div>
+        </section>
+
+        <!-- ==================== 3. PANEL LATERAL DERECHO ==================== -->
+        <aside class="sidebar" aria-label="Panel lateral de detalle y auditoría">
+          <!-- MODO EXPLORACIÓN: INSPECTOR -->
+          <div id="panel-exploracion" class="sidebar-view">
+            <div class="sidebar-header">
+              <h2>Inspector de organismo</h2>
+              <span id="current-level-tag" class="meta-mono">Nivel raíz</span>
+            </div>
+            <div id="inspector-content" class="sidebar-body">
+              <div class="empty-state">
+                <h3>Seleccioná un organismo o flecha</h3>
+                <p>
+                  Hacé clic en cualquier nodo para inspeccionar su financiamiento, controles y
+                  normativa oficial, o pasá el mouse por cualquier flecha para leer la conexión sin ruido visual.
+                </p>
+                <p class="hint-box">
+                  Los círculos con anillo punteado y badge <code>+N</code> contienen suborganismos: hacé <strong>doble clic</strong> para entrar adentro.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODO AUDITORÍA FORENSE: ALERTAS AGRUPADAS -->
+          <div id="panel-auditoria" class="sidebar-view" hidden>
+            <div class="sidebar-header sidebar-header-audit">
+              <h2>Alertas forenses</h2>
+              <div class="audit-header-actions">
+                <button type="button" id="btn-clear-alert" class="btn-link" hidden>Ver todas</button>
+                <button type="button" id="btn-refresh-audit" class="btn btn-secondary btn-sm">Recalcular</button>
+              </div>
+            </div>
+            <div id="audit-summary" class="audit-summary"></div>
+            <div id="audit-detail" class="audit-detail" hidden></div>
+            <div id="audit-groups" class="sidebar-body audit-groups"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ==================== MODAL DE CARGA RÁPIDA ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="quick-add-modal"
+        class="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-header">
+          <h2 id="modal-title">Carga rápida al multidígrafo</h2>
+          <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Cerrar modal">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="modal-tabs" role="tablist" aria-label="Tipo de registro">
+          <button
+            type="button"
+            id="tab-organismo"
+            class="modal-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="form-organismo"
+          >
+            Nuevo organismo
+          </button>
+          <button
+            type="button"
+            id="tab-relacion"
+            class="modal-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="form-relacion"
+          >
+            Nueva relación
+          </button>
+        </div>
+
+        <div id="modal-feedback" class="modal-feedback" hidden role="alert"></div>
+
+        <!-- FORMULARIO ORGANISMO -->
+        <form id="form-organismo" class="modal-form" novalidate>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="org-nombre">Nombre oficial *</label>
+              <input
+                type="text"
+                id="org-nombre"
+                name="nombre"
+                required
+                placeholder="Ej: Dirección Nacional de Presupuesto"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="org-sigla">Sigla</label>
+              <input type="text" id="org-sigla" name="sigla" maxlength="32" placeholder="Ej: DNP" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="org-nivel">Nivel jerárquico *</label>
+              <select id="org-nivel" name="nivel_jerarquico" required>
+                <option value="0">0: Estado Nacional</option>
+                <option value="1">1: Poder / Ministerio Público</option>
+                <option value="2">2: Presidencia / JGM / Ministerio / Control</option>
+                <option value="3" selected>3: Secretaría / Ente / Fuente</option>
+                <option value="4">4: Subsecretaría / Dirección / UAI</option>
+                <option value="5">5: Fondo Fiduciario / Programa</option>
+                <option value="6">6: Unidad Ejecutora</option>
+                <option value="99">99: Organismo Externo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="org-tipo">Tipo institucional *</label>
+              <select id="org-tipo" name="tipo" required>
+                <option value="centralizado">Centralizado</option>
+                <option value="descentralizado">Descentralizado</option>
+                <option value="desconcentrado">Desconcentrado</option>
+                <option value="autarquico">Autárquico</option>
+                <option value="fondo_fiduciario">Fondo fiduciario</option>
+                <option value="organo_control">Órgano de control</option>
+                <option value="fuente_recursos">Fuente de recursos</option>
+                <option value="jurisdiccion_provincial">Jurisdicción provincial / CABA</option>
+                <option value="organismo_provincial">Organismo provincial</option>
+                <option value="municipio">Municipio / Ciudad</option>
+                <option value="externo">Externo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="org-padre">Organismo contenedor (padre)</label>
+              <select id="org-padre" name="nodo_padre_id">
+                <option value="">Sin padre (raíz / externo)</option>
+              </select>
+            </div>
+
+            <div class="field field-wide">
+              <label for="org-descripcion">Descripción</label>
+              <textarea id="org-descripcion" name="descripcion" rows="2" placeholder="Competencias principales..."></textarea>
+            </div>
+
+            <div class="field field-wide">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="org-crear-jerarquia" name="crear_relacion_jerarquia" checked />
+                <span>Crear automáticamente arista de <code>jerarquia</code> desde el organismo padre</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="org-fuente">Fuente normativa (opcional)</label>
+              <input type="text" id="org-fuente" name="fuente_normativa" placeholder="Ej: Ley 24.156 o Decreto 50/2019" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="org-fuente-datos">Origen del dato</label>
+              <input type="text" id="org-fuente-datos" name="fuente_datos" placeholder="Ej: InfoLEG / Mapa del Estado" autocomplete="off" />
+            </div>
+
+            <div class="field field-wide">
+              <label for="org-fuente-url">Enlace oficial (InfoLEG / Boletín Oficial)</label>
+              <input type="url" id="org-fuente-url" name="fuente_url" placeholder="https://servicios.infoleg.gob.ar/..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-org">Guardar organismo</button>
+          </div>
+        </form>
+
+        <!-- FORMULARIO RELACIÓN -->
+        <form id="form-relacion" class="modal-form" hidden novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="rel-origen">Organismo origen *</label>
+              <select id="rel-origen" name="origen_id" required></select>
+            </div>
+
+            <div class="field">
+              <label for="rel-destino">Organismo destino *</label>
+              <select id="rel-destino" name="destino_id" required></select>
+            </div>
+
+            <div class="field">
+              <label for="rel-capa">Capa *</label>
+              <select id="rel-capa" name="capa" required>
+                <option value="jerarquia">Jerarquía</option>
+                <option value="fondos" selected>Fondos</option>
+                <option value="fondos_discrecionales">Fondos discrecionales</option>
+                <option value="control">Control</option>
+                <option value="influencia_externa">Influencia externa</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rel-subtipo">Subtipo *</label>
+              <input type="text" id="rel-subtipo" name="subtipo" list="subtipos-sugeridos" required placeholder="Ej: presupuesto_tesoro" autocomplete="off" />
+              <datalist id="subtipos-sugeridos">
+                <option value="presupuesto_tesoro"></option>
+                <option value="atn_discrecionales"></option>
+                <option value="reasignacion_partidas_art37"></option>
+                <option value="gastos_reservados"></option>
+                <option value="transferencias_no_automaticas"></option>
+                <option value="obra_publica_discrecional"></option>
+                <option value="transferencias_discrecionales_municipales"></option>
+                <option value="asignacion_fiduciaria"></option>
+                <option value="recaudacion_propia"></option>
+                <option value="aportes_seguridad_social"></option>
+                <option value="tasas_fiscalizacion"></option>
+                <option value="coparticipacion_federal"></option>
+                <option value="coparticipacion_municipal"></option>
+                <option value="tasas_municipales"></option>
+                <option value="credito_multilateral"></option>
+                <option value="auditoria_interna"></option>
+                <option value="auditoria_externa"></option>
+                <option value="supervision_control"></option>
+                <option value="control_prevencion_lavado"></option>
+                <option value="dependencia_organica"></option>
+                <option value="tutela_administrativa"></option>
+                <option value="tutela_fiduciaria"></option>
+                <option value="normativa"></option>
+                <option value="financiera"></option>
+                <option value="tecnica"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="rel-peso">Peso de influencia (1 a 5) *</label>
+              <input type="number" id="rel-peso" name="peso_influencia" min="1" max="5" value="4" required />
+            </div>
+
+            <div class="field">
+              <label for="rel-fuente">Fuente normativa *</label>
+              <input type="text" id="rel-fuente" name="fuente_normativa" required placeholder="Ley, decreto o [VERIFICAR NORMATIVA]" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="rel-fuente-datos">Origen del dato</label>
+              <input type="text" id="rel-fuente-datos" name="fuente_datos" placeholder="Ej: InfoLEG / Presupuesto Abierto" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="rel-fuente-url">Enlace oficial (InfoLEG / BO)</label>
+              <input type="url" id="rel-fuente-url" name="fuente_url" placeholder="https://servicios.infoleg.gob.ar/..." autocomplete="off" />
+            </div>
+
+            <div class="field field-wide">
+              <label for="rel-descripcion">Descripción de la conexión</label>
+              <textarea id="rel-descripcion" name="descripcion" rows="2" placeholder="Detalle del flujo presupuestario, mecanismo de control o condicionalidad..."></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-rel">Guardar relación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
