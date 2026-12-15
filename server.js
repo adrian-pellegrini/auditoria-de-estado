@@ -305,7 +305,11 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 /**
  * Crea la aplicación Express con CORS habilitado y repositorio inyectable.
  */
-export function createApp({ repository, corsOrigin = process.env.CORS_ORIGIN || '*' }) {
+export function createApp({
+  repository,
+  corsOrigin = process.env.CORS_ORIGIN || '*',
+  activeStorage = 'custom',
+}) {
   const app = express();
 
   app.use(
@@ -330,6 +334,7 @@ export function createApp({ repository, corsOrigin = process.env.CORS_ORIGIN || 
       res.json({
         ok: true,
         service: 'mapa-estado-api',
+        storage: activeStorage,
         timestamp: new Date().toISOString(),
       });
     } catch (err) {
@@ -596,7 +601,7 @@ if (isDirectExecution) {
     process.exit(1);
   }
 
-  const app = createApp({ repository });
+  const app = createApp({ repository, activeStorage });
 
   const server = app.listen(port, () => {
     console.log(
@@ -615,8 +620,8 @@ if (isDirectExecution) {
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 } else if (process.env.VERCEL) {
-  const { repository } = await initRepository();
-  defaultApp = createApp({ repository });
+  const { repository, activeStorage } = await initRepository();
+  defaultApp = createApp({ repository, activeStorage });
 }
 
 export default defaultApp;

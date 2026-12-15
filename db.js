@@ -36,9 +36,15 @@ export const DIMENSIONES_PODER_VALIDAS = Object.freeze([
  */
 export function createPool(env = process.env) {
   if (env.DATABASE_URL) {
+    const isLocal = /localhost|127\.0\.0\.1/.test(env.DATABASE_URL);
+    const useSsl =
+      env.PGSSL === 'true' ||
+      (!isLocal && env.PGSSL !== 'false') ||
+      /sslmode=(require|verify-ca|verify-full)/i.test(env.DATABASE_URL);
     return new Pool({
       connectionString: env.DATABASE_URL,
-      max: Number(env.PGPOOL_MAX || 10),
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      max: Number(env.PGPOOL_MAX || (env.VERCEL ? 5 : 10)),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
     });
