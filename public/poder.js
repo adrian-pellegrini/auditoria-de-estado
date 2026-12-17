@@ -1,6 +1,6 @@
 /**
  * MAPA DEL PODER REAL DEL ESTADO ARGENTINO — EXPLORADOR D3.JS INDEPENDIENTE
- * Comparte la tabla canónica `organismos` (296 nodos) y consume `/api/poder/*`.
+ * Comparte la tabla canónica `organismos` (330 nodos) y consume `/api/poder/*`.
  */
 
 function resolveDefaultApiBase(win = typeof window !== 'undefined' ? window : undefined) {
@@ -41,6 +41,7 @@ const POWER_SUBTYPE_LABELS = Object.freeze({
   carta_organica: 'Carta Orgánica del BCRA',
   ley_organica_mpn: 'Leyes orgánicas del Ministerio Público',
   dnu_delegacion_legislativa: 'DNU y decretos delegados',
+  delegacion_facultades_ley_bases: 'Delegación legislativa (Ley 27.742)',
   reglamentacion_y_decretos: 'Decretos reglamentarios',
   direccion_administracion: 'Conducción de la administración',
   decretos_federales_vigencia: 'Decretos federales vigentes',
@@ -50,8 +51,27 @@ const POWER_SUBTYPE_LABELS = Object.freeze({
   desregulacion_administrativa: 'Reforma y desregulación estatal',
   autonomia_constitucional_local: 'Autonomía constitucional (Art. 129)',
   poderes_no_delegados: 'Poderes provinciales no delegados',
+  dominio_originario_recursos_naturales: 'Dominio originario de recursos (Art. 124)',
+  iniciativa_exclusiva_impuestos: 'Iniciativa exclusiva en impuestos (Art. 52)',
+  camara_origen_coparticipacion: 'Cámara de origen Coparticipación',
+  control_legalidad_y_boletin_oficial: 'Filtro jurídico y Boletín Oficial',
+  indice_ipc_indexacion_deuda: 'IPC oficial (indexa deuda CER y haberes)',
+  formulacion_techo_presupuestario: 'Techos presupuestarios APN',
+  fiscalizacion_tributaria_coactiva: 'Fiscalización y embargos tributarios',
+  control_aduanero_comercio_exterior: 'Control aduanero y retenciones',
+  regulacion_mercado_asegurador: 'Supervisión mercado asegurador',
+  homologacion_paritarias_y_personeria: 'Paritarias y personería gremial',
+  conduccion_civil_defensa: 'Conducción civil de la Defensa',
+  autorizacion_sanitaria_medicamentos: 'Habilitación sanitaria medicamentos',
+  fiscalizacion_societaria_igj: 'Control societario y fundaciones (IGJ)',
+  reglas_contrataciones_publicas: 'Reglas de compras y licitaciones',
+  dictamen_juridico_vinculante: 'Dictamen vinculante Cuerpo de Abogados',
+  negociacion_tratados_internacionales: 'Tratados internacionales (aprobación PLN)',
   propuesta_acuerdo_senado: 'Propuesta PEN + acuerdo 2/3 Senado',
   acuerdo_dos_tercios: 'Acuerdo obligatorio 2/3 Senado',
+  acuerdo_jueces_federales: 'Acuerdo Senado jueces federales',
+  acuerdo_embajadores: 'Acuerdo Senado embajadores',
+  acuerdo_ascensos_militares: 'Acuerdo Senado ascensos militares',
   concurso_terna_acusacion: 'Concursos, ternas y acusación',
   nombramiento_jueces_federales: 'Nombramiento jueces federales',
   propuesta_procurador_defensor: 'Propuesta Procurador y Defensor',
@@ -60,24 +80,67 @@ const POWER_SUBTYPE_LABELS = Object.freeze({
   acuerdo_directorio_bcra: 'Acuerdo del Senado (estabilidad 6 años)',
   nombramiento_remocion_directa: 'Designación y remoción directa',
   nombramiento_ejecutivo: 'Designación directa por el PEN',
+  nombramiento_intervencion_regulador: 'Designación e intervención regulador',
+  intervencion_regulador_electrico: 'Intervención / directorio ENRE',
+  intervencion_regulador_gas: 'Intervención / directorio ENARGAS',
+  mando_politico_fuerza_federal: 'Mando político fuerza federal',
+  mando_policia_provincial: 'Mando político policía provincial',
   comandancia_fuerzas_armadas: 'Comandancia FF.AA. + ascensos Senado',
+  presidencia_superintendencia_cmn: 'Presidencia y superintendencia CMN',
+  propuesta_acuerdo_legislatura: 'Propuesta Ejecutivo + acuerdo Legislatura',
+  tutela_fiduciaria_bice: 'Tutela y administración fiduciaria BICE',
   designacion_oposicion: 'Designación a propuesta de oposición',
   designacion_dos_tercios_congreso: 'Requiere 2/3 en ambas Cámaras',
   control_constitucionalidad: 'Control de constitucionalidad',
   control_constitucionalidad_federal: 'Control constitucional sobre provincias',
+  fallo_coparticipacion_autonomia_caba: 'Fallos cautelares coparticipación CABA',
+  accion_competencia_originaria_csjn: 'Acción originaria provincial ante CSJN',
   veto_legislativo: 'Veto presidencial (insistencia 2/3)',
   insistencia_y_rechazo_dnu: 'Insistencia 2/3 y rechazo de DNU',
   acusacion_juicio_politico: 'Acusación juicio político (2/3)',
   fallo_juicio_politico: 'Juzgamiento y destitución (2/3)',
   mocion_censura: 'Moción de censura y remoción',
+  informe_mensual_interpelacion: 'Informes mensuales e interpelación',
   intervencion_federal: 'Intervención federal',
   garantia_intervencion_receso: 'Intervención en receso del Congreso',
   accion_penal_corrupcion: 'Persecución penal federal',
+  investigacion_delitos_economicos: 'Investigación penal económica (PROCELAC)',
+  persecucion_penal_federal_territorial: 'Fiscales federales en 24 jurisdicciones',
+  defensa_publica_garantias: 'Defensa pública y garantías',
   control_externo_cuenta_inversion: 'Control externo Cuenta de Inversión',
+  auditoria_externa_deuda_y_cajas: 'Auditoría externa deuda y cajas',
+  auditoria_externa_bcra: 'Auditoría externa balances BCRA',
+  auditoria_tecnica_presupuestaria: 'Estimación independiente costo fiscal',
+  legitimacion_procesal_colectiva: 'Amparo colectivo ante actos APN',
+  juicio_cuentas_responsabilidad_patrimonial: 'Juicio de cuentas y cargos patrimoniales',
+  juicio_cuentas_municipios: 'Juicio de cuentas sobre intendentes',
+  control_externo_legislativo_local: 'Control externo Legislatura local',
+  control_preventivo_juicio_cuentas: 'Control preventivo y juicio de cuentas',
   atn_y_autorizacion_deuda: 'ATN y autorizaciones de deuda',
   piso_coparticipacion_automatica: 'Coparticipación automática blindada',
   reasignacion_partidas_presupuestarias: 'Reasignación de partidas (Art. 37)',
   obra_publica_y_subsidios: 'Obra pública y subsidios discrecionales',
+  asignacion_gastos_reservados: 'Gastos reservados de inteligencia',
+  pauta_y_comunicacion_oficial: 'Pauta oficial y medios públicos',
+  llave_cuotas_presupuestarias: 'Cuotas de gasto y pagos del Tesoro',
+  autorizacion_pagos_tesoro: 'Cuenta Única y órdenes de pago',
+  tarifas_y_subsidios_energeticos: 'Tarifas y subsidios energéticos',
+  participacion_accionaria_fgs: 'Acciones estatales en directorios (FGS)',
+  financiamiento_universitario_y_educativo: 'Partidas universitarias y educativas',
+  gestion_planes_y_asistencia_social: 'Planes y asistencia social directa',
+  redistribucion_fondo_obras_sociales: 'Fondo Solidario Obras Sociales (FSR)',
+  administracion_presupuesto_judicial: 'Presupuesto del Poder Judicial',
+  facultad_disolucion_fideicomiso: 'Disolución delegada de fideicomisos',
+  asignacion_fiduciaria_transporte: 'Subsidios fiduciarios de transporte',
+  asignacion_fiduciaria_energia: 'Subsidios fiduciarios de gas',
+  asistencia_financiera_provincial_ffdp: 'Crédito y refinanciación provincial FFDP',
+  garantias_credito_pyme_fogar: 'Avales estatales a crédito PyME',
+  transferencias_y_avales_pba: 'Avales de deuda y fondos AMBA/PBA',
+  transferencias_y_coparticipacion_caba: 'Coeficiente coparticipación CABA',
+  cajas_previsionales_no_transferidas: 'Compensación cajas previsionales',
+  cajas_y_obra_federal_santafe: 'Cajas previsionales y obra federal',
+  coparticipacion_y_transferencias_municipales: 'Coparticipación y obra a municipios',
+  palanca_fiscal_municipio_clave: 'Palanca fiscal sobre municipio clave',
   necesidades_financiamiento_tesoro: 'Financiamiento y deuda del Tesoro',
   politica_cambiaria_reservas: 'Tasas, reservas y política cambiaria',
   colocacion_deuda_fgs: 'Financiamiento con liquidez del FGS',
@@ -86,9 +149,16 @@ const POWER_SUBTYPE_LABELS = Object.freeze({
   metas_reservas_monetarias: 'Metas de reservas y emisión',
   estandares_basilea: 'Estándares Basilea III',
   evaluaciones_mutuas_lista_gris: 'Evaluaciones antilavado / lista gris',
+  presion_reforma_penal_antilavado: 'Presión de reformas penales ALA',
   estandares_bursatiles: 'Estándares bursátiles IOSCO',
   credito_subnacional_condicionado: 'Crédito provincial con aval Nación',
+  credito_puente_y_condicionalidad: 'Crédito puente y liquidez CAF',
   condicionalidad_sectorial: 'Créditos con hitos de reforma',
+  disciplinas_comercio_multilateral: 'Reglas y paneles comerciales OMC',
+  reglamento_sanitario_internacional: 'Reglamento Sanitario Internacional',
+  auditorias_seguridad_aeronautica: 'Auditorías seguridad aérea OACI',
+  hoja_ruta_adhesion_ocde: 'Hoja de ruta de adhesión OCDE',
+  estandares_gobernanza_regulatoria: 'Estándares gobernanza regulatoria',
 });
 
 function humanizePowerSubtype(subtipo) {
@@ -110,28 +180,107 @@ const SHORT_HUMAN_NAMES = Object.freeze({
   HCDN: 'Diputados',
   CMN: 'Consejo Magistratura',
   MPF: 'Fiscalía General',
+  MPD: 'Defensoría General',
+  OPC: 'Oficina Presupuesto',
+  PRES: 'Presidencia',
+  SLyT: 'Legal y Técnica',
+  SCM: 'Comunicación',
   MECON: 'Min. de Economía',
+  'SEC-HAC': 'Sec. de Hacienda',
+  'SEC-ENE': 'Sec. de Energía',
+  'SEC-IND': 'Industria y Comercio',
+  ONP: 'Of. Presupuesto',
+  TGN: 'Tesorería General',
   JGM: 'Jef. de Gabinete',
+  MCH: 'Capital Humano',
+  'SEC-EDU': 'Sec. de Educación',
+  'SEC-TRA': 'Sec. de Trabajo',
+  'SEC-NAF': 'Niñez y Familia',
+  MSG: 'Min. de Seguridad',
+  MDEF: 'Min. de Defensa',
+  MJUS: 'Min. de Justicia',
+  MSAL: 'Min. de Salud',
+  MRECIC: 'Cancillería',
   MDTE: 'Desregulación',
   SIGEN: 'Control Interno',
   AGN: 'Auditoría Externa',
   DPN: 'Defensor del Pueblo',
-  EMCO: 'Fuerzas Armadas',
-  SIDE: 'Inteligencia',
+  EMCO: 'Estado Mayor FF.AA.',
+  SIDE: 'Inteligencia (SIDE)',
   PTN: 'Procuración Tesoro',
   OA: 'Of. Anticorrupción',
   UIF: 'Antilavado (UIF)',
+  IGJ: 'Inspección Justicia',
   ARCA: 'Recaudación (ARCA)',
+  DGI: 'Impuestos (DGI)',
+  DGA: 'Aduanas (DGA)',
+  INDEC: 'Estadísticas (INDEC)',
   BNA: 'Banco Nación',
+  BICE: 'Banco BICE',
   CNV: 'Mercado Capitales',
+  ENRE: 'Ente Electricidad',
+  ENARGAS: 'Ente del Gas',
+  ENACOM: 'Ente Comunicaciones',
+  SSN: 'Seguros (SSN)',
+  ANSES: 'Seguridad Social',
+  FGS: 'Fondo Sustentab.',
+  PAMI: 'Obra Social PAMI',
+  ANMAT: 'Medicamentos ANMAT',
+  SSS: 'Obras Sociales SSS',
+  ANAC: 'Aviación Civil',
+  ONC: 'Contrataciones',
+  PFA: 'Policía Federal',
+  GNA: 'Gendarmería',
+  PNA: 'Prefectura Naval',
+  PSA: 'Seg. Aeroportuaria',
+  FFFIR: 'Fideic. Infraestr.',
+  PROCREAR: 'Fideic. Pro.Cre.Ar',
+  FISU: 'Fideic. Socio Urbano',
+  FFSIT: 'Fideic. Transporte',
+  FFGAS: 'Fideic. Gas Resid.',
+  FFDP: 'Fideic. Provincias',
+  FOGAR: 'Garantías PyME',
   PBA: 'Buenos Aires',
   CABA: 'Ciudad Bs. As.',
+  CBA: 'Córdoba',
+  SF: 'Santa Fe',
+  MZA: 'Mendoza',
+  NQN: 'Neuquén',
+  'GOB-PBA': 'Gobernador PBA',
+  'GOB-CABA': 'Jefe Gobierno CABA',
+  'GOB-CBA': 'Gobernador Córdoba',
+  'GOB-SF': 'Gobernador Santa Fe',
+  'GOB-MZA': 'Gobernador Mendoza',
+  'HTC-PBA': 'Trib. Cuentas PBA',
+  AGCBA: 'Auditoría CABA',
+  'TC-CBA': 'Trib. Cuentas CBA',
+  'TC-SF': 'Trib. Cuentas SF',
+  'TC-MZA': 'Trib. Cuentas MZA',
+  'AMBA-PBA': 'Municipios AMBA',
+  'INT-PBA': 'Interior PBA',
+  'POL-PBA': 'Policía PBA',
+  'POL-CABA': 'Policía CABA',
+  'UAI-PBA': 'Auditoría Int. PBA',
+  SGCBA: 'Sindicatura CABA',
+  BAPRO: 'Banco Provincia',
+  'BCO-CIUDAD': 'Banco Ciudad',
+  BANCOR: 'Banco Córdoba',
+  MATANZA: 'La Matanza',
+  'LA-PLATA': 'La Plata',
+  'CBA-CAP': 'Córdoba Capital',
+  ROSARIO: 'Rosario',
+  'MZA-CAP': 'Mendoza Capital',
   FMI: 'Fondo Monetario',
   BIS: 'Bco. Pagos Int.',
   BID: 'Banco Interam.',
   BM: 'Banco Mundial',
+  CAF: 'Banco CAF',
   GAFI: 'Antilavado Global',
   IOSCO: 'Reguladores Burs.',
+  OMC: 'Org. Mundial Com.',
+  'OMS-OPS': 'Org. Mundial Salud',
+  OACI: 'Aviación Int.',
+  OCDE: 'Estándares OCDE',
 });
 
 function humanSubtitle(node) {
@@ -172,9 +321,71 @@ const FINDING_RULE_LABELS = Object.freeze({
   CONCENTRACION_NOMBRAMIENTO_Y_CONTROL: 'Designación Unilateral Concentrada',
   ASIMETRIA_LEGISLATIVA_EJECUTIVA: 'Asimetría Ejecutivo–Legislativo',
   TENSION_FEDERAL_NACION_PROVINCIAS: 'Doble Régimen Federal (Directo vs. Ratificación)',
+  PALANCA_FISCAL_SUBNACIONAL: 'Palanca Fiscal Provincial vs. Juicio de Cuentas',
   BLOQUEO_SUPERMAYORIAS: 'Zona de Bloqueo por Supermayoría (2/3)',
+  CONCENTRACION_FUERZA_INTELIGENCIA_Y_DATO: 'Núcleo Duro (Fuerza, Inteligencia, Fisco y Dato)',
+  CONTROL_DISCRECIONAL_FIDEICOMISOS: 'Tutela y Disolución de Fideicomisos',
   CONDICIONALIDAD_EXTERNA: 'Condicionalidad Supranacional',
 });
+
+const LENS_CONFIG = Object.freeze({
+  ejecutivo: {
+    label: 'Lente: Ejecutivo, Cajas, Fuerza y Dato',
+    siglas: new Set([
+      'PEN', 'PRES', 'SLyT', 'SIDE', 'SCM', 'JGM', 'MECON', 'SEC-HAC', 'TGN', 'ONP',
+      'ARCA', 'DGI', 'DGA', 'INDEC', 'BCRA', 'MCH', 'ANSES', 'FGS', 'SEC-TRA',
+      'MSG', 'PFA', 'GNA', 'PNA', 'PSA', 'MDEF', 'EMCO', 'MSAL', 'SSS',
+      'SIGEN', 'OA', 'BICE', 'FFFIR', 'PROCREAR', 'FISU', 'FFSIT', 'FFGAS', 'FFDP',
+    ]),
+  },
+  federal: {
+    label: 'Lente: Tensión Federal, Provincias y Municipios',
+    siglas: new Set([
+      'PEN', 'PLN', 'HSN', 'CSJN', 'MECON', 'ARCA', 'BCRA', 'MPF', 'PROVINCIAS',
+      'CABA', 'PBA', 'CBA', 'SF', 'MZA', 'NQN',
+      'GOB-PBA', 'ARBA', 'HTC-PBA', 'POL-PBA', 'BAPRO', 'IOMA', 'UAI-PBA', 'AMBA-PBA', 'INT-PBA', 'MATANZA', 'LA-PLATA',
+      'GOB-CABA', 'AGIP', 'AGCBA', 'POL-CABA', 'BCO-CIUDAD', 'SGCBA',
+      'GOB-CBA', 'DGR-CBA', 'TC-CBA', 'BANCOR', 'CBA-CAP',
+      'GOB-SF', 'API-SF', 'TC-SF', 'ROSARIO',
+      'GOB-MZA', 'ATM-MZA', 'TC-MZA', 'MZA-CAP',
+      'BID', 'CAF',
+    ]),
+  },
+  externa: {
+    label: 'Lente: Presión Supranacional y Organismos Externos',
+    siglas: new Set([
+      'FMI', 'BIS', 'BID', 'BM', 'GAFI', 'IOSCO', 'CAF', 'OMC', 'OMS-OPS', 'OACI', 'OCDE',
+      'MECON', 'BCRA', 'UIF', 'CNV', 'PLN', 'PROVINCIAS', 'MRECIC', 'SEC-IND', 'MSAL', 'ANAC', 'MDTE',
+    ]),
+  },
+});
+
+function appendDimensionGlyph(medallionG, dimension, color) {
+  const g = medallionG
+    .append('g')
+    .attr('fill', 'none')
+    .attr('stroke', color)
+    .attr('stroke-width', 1.45)
+    .attr('stroke-linecap', 'round')
+    .attr('stroke-linejoin', 'round');
+
+  if (dimension === 'normativa') {
+    g.append('path').attr('d', 'M-3.4,-4.2 H1.6 L3.4,-2.4 V4.2 H-3.4 Z');
+    g.append('path').attr('d', 'M-1.8,-0.2 H1.8 M-1.8,2.1 H0.9');
+  } else if (dimension === 'designacion_remocion') {
+    g.append('circle').attr('cx', -2.2).attr('cy', 0).attr('r', 2.1);
+    g.append('path').attr('d', 'M0,0 H4.2 M2.4,0 V2 M4,0 V1.4');
+  } else if (dimension === 'contrapeso_veto') {
+    g.append('path').attr('d', 'M0,-4.4 L-3.6,-2.8 V0.4 C-3.6,2.6 -1.9,4 0,4.6 C1.9,4 3.6,2.6 3.6,0.4 V-2.8 Z');
+    g.append('path').attr('d', 'M-1.6,0 H1.6');
+  } else if (dimension === 'coercion_fiscal') {
+    g.append('path').attr('d', 'M0,-4.5 V4.5 M2.2,-2.2 C2.2,-3.2 1.2,-3.7 0,-3.7 C-1.2,-3.7 -2.2,-3.1 -2.2,-2.1 C-2.2,-0.1 2.2,-0.7 2.2,1.6 C2.2,2.7 1.2,3.5 0,3.5 C-1.2,3.5 -2.2,2.8 -2.2,1.8');
+  } else {
+    g.append('circle').attr('cx', 0).attr('cy', 0).attr('r', 4.1);
+    g.append('ellipse').attr('cx', 0).attr('cy', 0).attr('rx', 1.9).attr('ry', 4.1);
+    g.append('path').attr('d', 'M-4,0 H4');
+  }
+}
 
 const SEVERIDAD_LABELS = Object.freeze({
   critica: 'Crítica',
@@ -240,7 +451,8 @@ class PowerMapApp {
   constructor() {
     this.apiBase = DEFAULT_API_BASE.replace(/\/$/, '');
     this.mode = 'mapa'; // 'mapa' | 'analisis'
-    this.networkMode = false; // false = Mamushka tablero macro/drill-down, true = red completa de poder (todos los nodos con relaciones_poder)
+    this.networkMode = false; // false = Mamushka tablero macro/drill-down, true = red completa de poder
+    this.activeLens = 'macro'; // 'macro' | 'ejecutivo' | 'federal' | 'externa' | 'network' | 'subgraph' | 'finding'
     this.regimeFilter = 'all'; // 'all' | 'directo' | 'ratificacion'
     this.activeDimensions = new Set(Object.keys(DIMENSION_META));
 
@@ -316,6 +528,7 @@ class PowerMapApp {
       toast: document.getElementById('toast'),
       dimCheckboxes: Array.from(document.querySelectorAll('.power-layers input[type="checkbox"]')),
       regimePills: Array.from(document.querySelectorAll('.regime-pill')),
+      lensPills: Array.from(document.querySelectorAll('.lens-pill')),
     };
   }
 
@@ -456,10 +669,27 @@ class PowerMapApp {
       });
     }
 
+    for (const pill of this.el.lensPills) {
+      pill.addEventListener('click', () => {
+        const lens = pill.dataset.lens || 'macro';
+        this.selectedFindingId = null;
+        this.el.findingDetail.hidden = true;
+        this.el.btnClearFinding.hidden = true;
+        if (lens === 'macro') {
+          this.openMacroView();
+        } else {
+          this.openLensView(lens);
+        }
+      });
+    }
+
     this.el.btnClearFinding.addEventListener('click', () => {
       this.selectedFindingId = null;
       this.el.findingDetail.hidden = true;
       this.el.btnClearFinding.hidden = true;
+      if (this.activeLens === 'finding') {
+        this.openMacroView();
+      }
       this.renderAnalysisSidebar();
       this.applyVisualState();
     });
@@ -505,8 +735,11 @@ class PowerMapApp {
 
   updateNetworkToggleUi() {
     this.el.labelToggleNetwork.textContent = this.networkMode
-      ? 'Volver a Mamushka'
-      : 'Red completa de poder';
+      ? 'Mamushka'
+      : 'Red completa';
+    for (const pill of this.el.lensPills || []) {
+      pill.classList.toggle('is-active', pill.dataset.lens === this.activeLens);
+    }
   }
 
   async loadFullPowerData({ preserveView = false } = {}) {
@@ -584,9 +817,13 @@ class PowerMapApp {
     if (newMode === 'analisis') {
       this.renderAnalysisSidebar();
     } else {
+      const wasFinding = this.activeLens === 'finding';
       this.selectedFindingId = null;
       this.el.findingDetail.hidden = true;
       this.el.btnClearFinding.hidden = true;
+      if (wasFinding) {
+        this.openMacroView();
+      }
     }
     this.applyVisualState();
   }
@@ -609,6 +846,7 @@ class PowerMapApp {
    */
   openMacroView() {
     this.networkMode = false;
+    this.activeLens = 'macro';
     this.updateNetworkToggleUi();
     this.currentContainerId = null;
     this.selectedNodeId = null;
@@ -633,10 +871,13 @@ class PowerMapApp {
       if (origIn && destIn) {
         visibleEdgeList.push({ ...e, _isBorder: false });
       } else if (origIn !== destIn) {
+        const macroId = origIn ? Number(e.origen_id) : Number(e.destino_id);
         const extId = origIn ? Number(e.destino_id) : Number(e.origen_id);
         const extNode = this.nodesById.get(extId);
         if (!extNode) continue;
-        // Mostrar actores externos clave y órganos constitucionales clave (CSJN, HSN, HCDN, MECON, AGN, SIGEN, FMI, BIS...)
+        // En el Tablero Macro solo mostramos cruces inter-poderes y frontera externa;
+        // los vínculos hacia hijos/descendientes internos del mismo pilar se exploran entrando (Mamushka) o con los Lentes.
+        if (this.isStrictDescendantOf(extId, macroId)) continue;
         visibleEdgeList.push({ ...e, _isBorder: true });
         if (!borderNodeMap.has(extId)) {
           borderNodeMap.set(extId, { ...extNode, _isExternalBorder: true });
@@ -657,8 +898,59 @@ class PowerMapApp {
     this.renderEmptyInspector();
   }
 
+  openLensView(lensKey) {
+    const cfg = LENS_CONFIG[lensKey];
+    if (!cfg) {
+      this.openMacroView();
+      return;
+    }
+    this.networkMode = false;
+    this.activeLens = lensKey;
+    this.updateNetworkToggleUi();
+    this.currentContainerId = null;
+    this.selectedNodeId = null;
+    this.selectedEdgeId = null;
+    this.currentBreadcrumb = [
+      { id: null, label: 'Estado Nacional Argentino' },
+      { id: null, label: cfg.label },
+    ];
+    this.el.currentLevelTag.textContent = cfg.label;
+    this.el.btnUpLevel.disabled = false;
+
+    const lensNodeIds = new Set(
+      this.allNodes
+        .filter((n) => n.sigla && cfg.siglas.has(n.sigla))
+        .map((n) => Number(n.id))
+    );
+
+    const lensEdges = this.allEdges
+      .filter((e) => lensNodeIds.has(Number(e.origen_id)) && lensNodeIds.has(Number(e.destino_id)))
+      .map((e) => ({ ...e, _isBorder: false }));
+
+    const usedIds = new Set();
+    for (const e of lensEdges) {
+      usedIds.add(Number(e.origen_id));
+      usedIds.add(Number(e.destino_id));
+    }
+
+    const lensNodes = this.allNodes
+      .filter((n) => usedIds.has(Number(n.id)))
+      .map((n) => ({
+        ...n,
+        _isExternalBorder: Number(n.nivel_jerarquico) === 99 || Number(n.nivel_jerarquico) >= 4,
+      }));
+
+    this.visibleNodes = lensNodes;
+    this.visibleEdges = lensEdges;
+
+    this.renderBreadcrumb();
+    this.renderGraph(lensNodes, lensEdges);
+    this.renderEmptyInspector();
+  }
+
   renderPowerNetworkView() {
     this.networkMode = true;
+    this.activeLens = 'network';
     this.updateNetworkToggleUi();
     this.currentContainerId = null;
     this.selectedNodeId = null;
@@ -690,6 +982,7 @@ class PowerMapApp {
   async openSubgraph(organismoId) {
     try {
       this.networkMode = false;
+      this.activeLens = 'subgraph';
       this.updateNetworkToggleUi();
       const sub = await this.fetchJson(`/api/poder/organismos/${organismoId}/subgrafo`);
       this.currentContainerId = Number(organismoId);
@@ -867,6 +1160,17 @@ class PowerMapApp {
       .attr('stroke-width', 14)
       .style('cursor', 'pointer');
 
+    // Halo de resalte en modo hallazgo / selección
+    edgeSel
+      .append('path')
+      .attr('class', 'edge-halo')
+      .attr('fill', 'none')
+      .attr('stroke', '#f59e0b')
+      .attr('stroke-width', 7)
+      .attr('stroke-opacity', 0)
+      .attr('stroke-linecap', 'round')
+      .style('pointer-events', 'none');
+
     edgeSel
       .append('path')
       .attr('class', 'edge-path')
@@ -876,6 +1180,25 @@ class PowerMapApp {
       .attr('stroke-dasharray', (d) => (d.requiere_ratificacion ? '6 4' : null))
       .attr('marker-end', (d) => `url(#pow-arrow-${d.dimension})`)
       .style('pointer-events', 'none');
+
+    // Medallón SVG de dimensión sobre la flecha (visible al enfocar hallazgo o arista)
+    const medallionSel = edgeSel
+      .append('g')
+      .attr('class', 'edge-medallion')
+      .style('display', 'none')
+      .style('pointer-events', 'none');
+
+    medallionSel
+      .append('circle')
+      .attr('r', 8.5)
+      .attr('fill', '#020617')
+      .attr('stroke', (d) => DIMENSION_META[d.dimension]?.color || '#94a3b8')
+      .attr('stroke-width', 1.6);
+
+    medallionSel.each(function (d) {
+      const color = DIMENSION_META[d.dimension]?.color || '#94a3b8';
+      appendDimensionGlyph(d3.select(this), d.dimension, color);
+    });
 
     edgeSel
       .on('mouseenter', (event, d) => this.showEdgeTooltip(event, d))
@@ -1009,7 +1332,7 @@ class PowerMapApp {
         })
     );
 
-    const computeEdgePath = (d) => {
+    const computeEdgeGeometry = (d) => {
       const s = d.source;
       const t = d.target;
       const sx = s.x;
@@ -1039,8 +1362,15 @@ class PowerMapApp {
       const idx = d._parallelIndex || 0;
       const centered = idx - (total - 1) / 2;
 
-      const maxSafeOffset = Math.max(7, Math.min(rS, rT) * 0.72);
-      const idealStep = total <= 2 ? 12 : total <= 4 ? 10 : 8;
+      const widenForMedallion = this.activeLens === 'finding';
+      const maxSafeOffset = Math.max(7, Math.min(rS, rT) * (widenForMedallion ? 0.85 : 0.72));
+      const idealStep = widenForMedallion
+        ? 22
+        : total <= 2
+          ? 12
+          : total <= 4
+            ? 10
+            : 8;
       const lane = Math.max(-maxSafeOffset, Math.min(maxSafeOffset, centered * idealStep));
 
       const chordS = Math.sqrt(Math.max(9, rS * rS - lane * lane));
@@ -1050,18 +1380,33 @@ class PowerMapApp {
       const x2 = tx + nx * lane - ux * (chordT + 10);
       const y2 = ty + ny * lane - uy * (chordT + 10);
 
-      if (total <= 3) {
-        return `M${x1},${y1}L${x2},${y2}`;
+      if (total <= 3 && !widenForMedallion) {
+        return {
+          path: `M${x1},${y1}L${x2},${y2}`,
+          midX: (x1 + x2) / 2,
+          midY: (y1 + y2) / 2,
+        };
       }
-      const extraBow = centered * 12;
+      const extraBow = centered * (widenForMedallion ? 22 : 12);
       const mx = (x1 + x2) / 2 + nx * extraBow;
       const my = (y1 + y2) / 2 + ny * extraBow;
-      return `M${x1},${y1}Q${mx},${my} ${x2},${y2}`;
+      // Punto medio real de la curva cuadrática de Bézier en t=0.5: 0.25*P0 + 0.5*C + 0.25*P2
+      return {
+        path: `M${x1},${y1}Q${mx},${my} ${x2},${y2}`,
+        midX: 0.25 * x1 + 0.5 * mx + 0.25 * x2,
+        midY: 0.25 * y1 + 0.5 * my + 0.25 * y2,
+      };
     };
 
     const tick = () => {
-      edgeSel.select('.edge-hit').attr('d', computeEdgePath);
-      edgeSel.select('.edge-path').attr('d', computeEdgePath);
+      edgeSel.each(function (d) {
+        const geom = computeEdgeGeometry(d);
+        const g = d3.select(this);
+        g.select('.edge-hit').attr('d', geom.path);
+        g.select('.edge-halo').attr('d', geom.path);
+        g.select('.edge-path').attr('d', geom.path);
+        g.select('.edge-medallion').attr('transform', `translate(${geom.midX},${geom.midY})`);
+      });
       nodeSel.attr('transform', (d) => `translate(${d.x},${d.y})`);
     };
 
@@ -1121,29 +1466,46 @@ class PowerMapApp {
       if (visible) shownEdgesCount += 1;
 
       const pathEl = el.querySelector('.edge-path');
+      const haloEl = el.querySelector('.edge-halo');
+      const medEl = el.querySelector('.edge-medallion');
       if (!pathEl) return;
 
-      let opacity = 0.52;
-      let width = 1.25 + Number(d.peso_poder || 3) * 0.26;
+      let opacity = 0.62;
+      let width = 1.3 + Number(d.peso_poder || 3) * 0.28;
+      let haloOpacity = 0;
+      let showMedallion = false;
 
       if (findingEdgeIds) {
         const hit = findingEdgeIds.has(Number(d.id));
         opacity = hit ? 1 : 0.1;
-        width = hit ? width + 1.2 : 1.1;
+        width = hit ? width + 1.15 : 1.1;
+        haloOpacity = hit ? 0.3 : 0;
+        showMedallion = hit;
       } else if (this.selectedEdgeId !== null) {
         const hit = Number(d.id) === this.selectedEdgeId;
-        opacity = hit ? 1 : 0.14;
+        opacity = hit ? 1 : 0.12;
         width = hit ? width + 1.3 : 1.1;
+        haloOpacity = hit ? 0.34 : 0;
+        showMedallion = hit;
       } else if (this.selectedNodeId !== null) {
         const connected =
           Number(d.origen_id) === this.selectedNodeId ||
           Number(d.destino_id) === this.selectedNodeId;
-        opacity = connected ? 0.98 : 0.12;
+        opacity = connected ? 0.98 : 0.1;
         width = connected ? width + 0.8 : 1.0;
+        showMedallion = connected;
       }
 
-      pathEl.setAttribute('stroke-opacity', String(opacity));
+      // Opacidad aplicada al <g> completo para atenuar también el marker-end (sin puntas huérfanas)
+      el.style.opacity = String(opacity);
       pathEl.setAttribute('stroke-width', String(width));
+      if (haloEl) {
+        haloEl.setAttribute('stroke', activeFinding?.severidad === 'critica' ? '#ef4444' : '#f59e0b');
+        haloEl.setAttribute('stroke-opacity', String(haloOpacity));
+      }
+      if (medEl) {
+        medEl.style.display = showMedallion ? '' : 'none';
+      }
     });
 
     this.nodesG.selectAll('g.node-item').each((d, idx, nodes) => {
@@ -1518,9 +1880,9 @@ class PowerMapApp {
       .map(
         (h) => `
         <button type="button" class="finding-card sev-${escapeHtml(h.severidad)} ${this.selectedFindingId === h.id ? 'is-selected' : ''}" data-finding-id="${escapeHtml(h.id)}">
-          <div class="relation-card-top">
+          <div class="finding-badge-row">
             <span class="meta-mono">${escapeHtml(FINDING_RULE_LABELS[h.tipo_regla] || h.tipo_regla)}</span>
-            <span class="meta-mono">${escapeHtml(SEVERIDAD_LABELS[h.severidad] || h.severidad)}</span>
+            <span class="sev-pill sev-${escapeHtml(h.severidad)}">${escapeHtml(SEVERIDAD_LABELS[h.severidad] || h.severidad)}</span>
           </div>
           <div class="finding-card-title">${escapeHtml(h.titulo)}</div>
           <div class="finding-card-meta">${h.nodos_involucrados.length} actores · ${h.aristas_involucradas.length} vínculos</div>
@@ -1598,13 +1960,46 @@ class PowerMapApp {
     `;
     this.el.findingDetail.hidden = false;
 
-    // Asegurar vista que contenga los nodos involucrados (red completa de poder si abarca múltiples ramas)
-    const currentIds = new Set((this.simNodes || []).map((n) => Number(n.id)));
-    const allVisible = h.nodos_involucrados.every((id) => currentIds.has(Number(id)));
-    if (!allVisible) {
-      this.renderPowerNetworkView();
+    // Renderizar subgrafo focalizado del hallazgo para lectura nítida sin maraña
+    const fNodeIds = new Set(h.nodos_involucrados.map(Number));
+    const fEdgeIds = new Set(h.aristas_involucradas.map(Number));
+    const findingEdges = this.allEdges
+      .filter((e) => fEdgeIds.has(Number(e.id)))
+      .map((e) => ({ ...e, _isBorder: false }));
+    const findingNodes = this.allNodes
+      .filter((n) => fNodeIds.has(Number(n.id)))
+      .map((n) => ({
+        ...n,
+        _isExternalBorder: Number(n.nivel_jerarquico) === 99 || Number(n.nivel_jerarquico) >= 4,
+      }));
+
+    this.networkMode = false;
+    this.activeLens = 'finding';
+    this.updateNetworkToggleUi();
+    this.currentBreadcrumb = [
+      { id: null, label: 'Estado Nacional Argentino' },
+      { id: null, label: FINDING_RULE_LABELS[h.tipo_regla] || h.tipo_regla },
+    ];
+    this.el.currentLevelTag.textContent = 'Foco de hallazgo';
+    this.el.btnUpLevel.disabled = false;
+
+    // Asegurar que las dimensiones involucradas estén activas al enfocar
+    for (const e of findingEdges) {
+      if (!this.activeDimensions.has(e.dimension)) {
+        this.activeDimensions.add(e.dimension);
+        const cb = this.el.dimCheckboxes.find((c) => c.value === e.dimension);
+        if (cb) cb.checked = true;
+      }
+    }
+    this.regimeFilter = 'all';
+    for (const p of this.el.regimePills) {
+      p.classList.toggle('is-active', p.dataset.regime === 'all');
     }
 
+    this.visibleNodes = findingNodes;
+    this.visibleEdges = findingEdges;
+    this.renderBreadcrumb();
+    this.renderGraph(findingNodes, findingEdges);
     this.renderAnalysisSidebar();
     this.applyVisualState();
   }

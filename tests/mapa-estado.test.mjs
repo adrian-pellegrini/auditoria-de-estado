@@ -11,7 +11,7 @@ import {
   TIPOS_ORGANISMO_VALIDOS,
 } from '../db.js';
 import { ejecutarMotorForense, REGLAS_FORENSES } from '../auditEngine.js';
-import { ejecutarAnalisisPoder } from '../powerEngine.js';
+import { ejecutarAnalisisPoder, REGLAS_PODER } from '../powerEngine.js';
 import { createMemoryRepositoryFromSeed } from '../memoryRepository.js';
 import { createApp } from '../server.js';
 import {
@@ -946,10 +946,11 @@ test('seed_poder.sql cumple el 100% de restricciones SQL sobre relaciones_poder 
   const { nodos } = loadSeedDataset();
   const orgIds = new Set(nodos.map((n) => n.id));
   const powerRows = parseSqlValuesBlock(powerSql, 'relaciones_poder');
-  assert.equal(powerRows.length, 64, `Esperadas 64 relaciones de poder real (actual: ${powerRows.length})`);
+  assert.equal(powerRows.length, 175, `Esperadas 175 relaciones de poder real (actual: ${powerRows.length})`);
 
   const ids = new Set();
   const uniques = new Set();
+  const touchedNodes = new Set();
   for (const r of powerRows) {
     const [
       id,
@@ -979,6 +980,7 @@ test('seed_poder.sql cumple el 100% de restricciones SQL sobre relaciones_poder 
     assert.ok(Number.isInteger(pesoPoder) && pesoPoder >= 1 && pesoPoder <= 5, `peso_poder fuera de 1..5 en #${id}`);
     assert.ok(typeof descripcion === 'string' && descripcion.trim().length > 0, `descripcion vacía en #${id}`);
     assert.ok(typeof fuenteNormativa === 'string' && fuenteNormativa.trim().length > 0, `fuente_normativa vacía en #${id}`);
+    assert.ok(!/^normativa vigente$/i.test(fuenteNormativa.trim()), `fuente_normativa genérica prohibida en #${id}`);
     assert.ok(typeof fuenteDatos === 'string' && fuenteDatos.trim().length > 0, `fuente_datos vacía en #${id}`);
     if (fuenteUrl !== null) {
       assert.match(fuenteUrl, /^https?:\/\//i, `fuente_url inválida en relaciones_poder #${id}: ${fuenteUrl}`);
@@ -987,31 +989,59 @@ test('seed_poder.sql cumple el 100% de restricciones SQL sobre relaciones_poder 
     const uq = `${origenId}|${destinoId}|${dimension}|${subtipo}`;
     assert.ok(!uniques.has(uq), `Relación de poder duplicada (${uq}) en #${id}`);
     uniques.add(uq);
+    touchedNodes.add(origenId);
+    touchedNodes.add(destinoId);
+  }
+
+  assert.ok(touchedNodes.size >= 110, `Esperados >= 110 organismos en poder real (actual: ${touchedNodes.size})`);
+  for (const extId of [12, 13, 60, 61, 62, 63, 64, 119, 120, 121, 122]) {
+    assert.ok(touchedNodes.has(extId), `Organismo internacional #${extId} debe tener vínculo de poder real`);
+  }
+  for (const provActorId of [202, 203, 204, 205, 206, 217, 233, 235, 230, 232, 236, 238, 239, 241, 242, 244]) {
+    assert.ok(touchedNodes.has(provActorId), `Actor provincial clave #${provActorId} debe tener vínculo de poder real`);
   }
 });
 
-test('powerEngine detecta concentración de designación, asimetría DNU+caja, doble régimen federal y ranking de poder', async () => {
+test('powerEngine detecta las 8 reglas estructurales de poder real, cobertura y ranking realista', async () => {
   const repo = createMemoryRepositoryFromSeed();
   const { nodos, aristas } = await repo.getPoderGrafo();
   const reporte = ejecutarAnalisisPoder(nodos, aristas);
 
   assert.equal(reporte.resumen.total_nodos_evaluados, 330);
-  assert.equal(reporte.resumen.total_relaciones_poder, 64);
+  assert.equal(reporte.resumen.total_relaciones_poder, 175);
+  assert.ok(reporte.resumen.nodos_con_relaciones_poder >= 110);
+  assert.ok(reporte.resumen.cobertura_pct >= 30);
   assert.ok(reporte.resumen.aplicacion_directa > 0);
   assert.ok(reporte.resumen.requieren_ratificacion > 0);
 
   const tiposRegla = new Set(reporte.hallazgos.map((h) => h.tipo_regla));
-  assert.ok(tiposRegla.has('CONCENTRACION_NOMBRAMIENTO_Y_CONTROL'));
-  assert.ok(tiposRegla.has('ASIMETRIA_LEGISLATIVA_EJECUTIVA'));
-  assert.ok(tiposRegla.has('TENSION_FEDERAL_NACION_PROVINCIAS'));
-  assert.ok(tiposRegla.has('BLOQUEO_SUPERMAYORIAS'));
-  assert.ok(tiposRegla.has('CONDICIONALIDAD_EXTERNA'));
+  for (const regla of Object.values(REGLAS_PODER)) {
+    assert.ok(tiposRegla.has(regla), `Falta hallazgo para la regla estructural ${regla}`);
+  }
 
-  // PEN y PLN deben liderar el ranking de poder real
-  assert.ok(reporte.ranking_poder.length >= 15);
-  const top3 = reporte.ranking_poder.slice(0, 3).map((r) => r.sigla);
-  assert.ok(top3.includes('PEN'), `PEN debe figurar en top 3 de poder real (${top3.join(', ')})`);
-  assert.ok(top3.includes('PLN'), `PLN debe figurar en top 3 de poder real (${top3.join(', ')})`);
+  const nodoIds = new Set(nodos.map((n) => n.id));
+  const aristaIds = new Set(aristas.map((a) => a.id));
+  for (const h of reporte.hallazgos) {
+    assert.ok(h.nodos_involucrados.length >= 2);
+    assert.ok(h.aristas_involucradas.length >= 1);
+    assert.ok(h.fuentes_normativas.length >= 1);
+    for (const nid of h.nodos_involucrados) assert.ok(nodoIds.has(nid));
+    for (const eid of h.aristas_involucradas) assert.ok(aristaIds.has(eid));
+  }
+
+  assert.ok(reporte.ranking_poder.length >= 110);
+  const top6 = reporte.ranking_poder.slice(0, 6).map((r) => r.sigla);
+  assert.ok(top6.includes('PEN'), `PEN debe figurar en top 6 (${top6.join(', ')})`);
+  assert.ok(top6.includes('MECON'), `MECON debe figurar en top 6 (${top6.join(', ')})`);
+  assert.ok(top6.includes('PLN'), `PLN debe figurar en top 6 (${top6.join(', ')})`);
+  assert.ok(top6.includes('GOB-PBA'), `GOB-PBA debe figurar en top 6 (${top6.join(', ')})`);
+
+  const sinTc = aristas.filter((a) => !/juicio_cuentas|control_externo_legislativo_local|control_preventivo/i.test(a.subtipo));
+  const reporteSinTc = ejecutarAnalisisPoder(nodos, sinTc);
+  assert.ok(
+    !reporteSinTc.hallazgos.some((h) => h.tipo_regla === REGLAS_PODER.PALANCA_FISCAL_SUBNACIONAL),
+    'Sin controles locales de juicio de cuentas la regla PALANCA_FISCAL_SUBNACIONAL no debe disparar falso positivo'
+  );
 });
 
 test('API /api/poder/* y ruta /poder operan aisladas del Radar Forense sobre la misma tabla organismos', async () => {
@@ -1033,7 +1063,7 @@ test('API /api/poder/* y ruta /poder operan aisladas del Radar Forense sobre la 
     assert.equal(grafoRes.status, 200);
     const grafo = await grafoRes.json();
     assert.equal(grafo.nodos.length, 330);
-    assert.equal(grafo.aristas.length, 64);
+    assert.equal(grafo.aristas.length, 175);
 
     // 3. GET /api/grafo (Radar Forense) sigue 100% intacto con 869 aristas
     const radarRes = await fetch(`${baseUrl}/api/grafo`);
@@ -1046,13 +1076,13 @@ test('API /api/poder/* y ruta /poder operan aisladas del Radar Forense sobre la 
     assert.equal(subRes.status, 200);
     const sub = await subRes.json();
     assert.equal(sub.contenedor.sigla, 'PROVINCIAS');
-    assert.ok(sub.aristas_contenedor.length >= 8);
+    assert.ok(sub.aristas_contenedor.length >= 14);
 
     // 5. GET /api/poder/analisis
     const anRes = await fetch(`${baseUrl}/api/poder/analisis`);
     assert.equal(anRes.status, 200);
     const analisis = await anRes.json();
-    assert.equal(analisis.hallazgos.length, 5);
+    assert.equal(analisis.hallazgos.length, 12);
 
     // 6. POST /api/poder/relaciones + detección de duplicado 409 + validación 400
     const badRes = await fetch(`${baseUrl}/api/poder/relaciones`, {

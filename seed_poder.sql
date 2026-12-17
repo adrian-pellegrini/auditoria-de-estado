@@ -1,12 +1,13 @@
 -- ============================================================================
--- MAPA DEL PODER REAL DEL ESTADO ARGENTINO — DATASET CONSTITUCIONAL (04-seed-poder.sql)
--- Comparte el 100% de la tabla canónica `organismos` (296 nodos) sin duplicación.
+-- MAPA DEL PODER REAL DEL ESTADO ARGENTINO — DATASET CONSTITUCIONAL Y FÁCTICO
+-- Archivo: 04-seed-poder.sql (auditado y expandido por Comitiva de 5 Agentes)
+-- Comparte el 100% de la tabla canónica `organismos` (330 nodos) sin duplicación.
 -- Dimensiones:
 --   1. normativa            (supremacía constitucional, códigos de fondo, leyes-convenio, DNUs, regulación)
 --   2. designacion_remocion (nombramiento directo, acuerdo 2/3 Senado, ternas CMN, oposición AGN)
---   3. contrapeso_veto      (control constitucionalidad CSJN, veto, juicio político, intervención federal)
---   4. coercion_fiscal      (ATN discrecionales, coparticipación automática, reasignación partidas, deuda)
---   5. influencia_externa   (FMI, BIS, GAFI, IOSCO, BID, Banco Mundial)
+--   3. contrapeso_veto      (control constitucionalidad CSJN, veto, juicio político, tribunales de cuentas)
+--   4. coercion_fiscal      (ATN discrecionales, coparticipación, reasignación partidas, fideicomisos, caja)
+--   5. influencia_externa   (FMI, BIS, GAFI, IOSCO, BID, Banco Mundial, CAF, OMC, OMS-OPS, OACI, OCDE)
 -- Incluye `requiere_ratificacion` para distinguir vigencia directa vs. adhesión/acuerdo obligatorio.
 -- ============================================================================
 
@@ -19,7 +20,7 @@ INSERT INTO relaciones_poder (
 )
 VALUES
   -- ==========================================================================
-  -- 1. DIMENSIÓN NORMATIVA (Supremacía, Códigos, Leyes-Convenio, DNUs, Regulación)
+  -- 1. DIMENSIÓN NORMATIVA — ARQUITECTURA CONSTITUCIONAL Y NACIONAL
   -- ==========================================================================
   (1, 3, 200, 'normativa', 'codigo_de_fondo', FALSE,
    'Aplicación directa en las 24 jurisdicciones sin ratificación provincial', 5,
@@ -65,10 +66,10 @@ VALUES
 
   (7, 2, 3, 'normativa', 'dnu_delegacion_legislativa', TRUE,
    'Rige desde publicación; solo se deroga si AMBAS Cámaras del Congreso lo rechazan', 5,
-   'El Presidente emite Decretos de Necesidad y Urgencia (DNU) y decretos delegados con fuerza de ley; la asimetría bicameral permite que sigan vigentes con el apoyo de una sola Cámara.',
-   'Constitución Nacional, Arts. 76 y 99 inc. 3; Ley 26.122 [VERIFICAR NORMATIVA]',
-   NULL,
-   'InfoLEG / Constitución Nacional'),
+   'El Presidente emite Decretos de Necesidad y Urgencia (DNU) y decretos delegados con fuerza de ley; la asimetría bicameral de la Ley 26.122 permite que sigan vigentes con el apoyo de una sola Cámara.',
+   'Constitución Nacional, Arts. 76 y 99 inc. 3; Ley 26.122',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/115000-119999/116133/norma.htm',
+   'InfoLEG / Ley 26.122'),
 
   (8, 2, 4, 'normativa', 'reglamentacion_y_decretos', FALSE,
    'Decretos reglamentarios y directivas ejecutivas de aplicación inmediata', 5,
@@ -134,7 +135,7 @@ VALUES
    'InfoLEG / Constitución Nacional'),
 
   -- ==========================================================================
-  -- 2. DIMENSIÓN DESIGNACIÓN Y REMOCIÓN (Quién nombra y saca a las autoridades)
+  -- 2. DIMENSIÓN DESIGNACIÓN Y REMOCIÓN — CÚPULA CONSTITUCIONAL Y NACIONAL
   -- ==========================================================================
   (17, 2, 69, 'designacion_remocion', 'propuesta_acuerdo_senado', TRUE,
    'Propuesta del Presidente + acuerdo de 2/3 del Senado en sesión pública', 5,
@@ -167,14 +168,14 @@ VALUES
   (21, 2, 15, 'designacion_remocion', 'propuesta_procurador_defensor', TRUE,
    'Propuesta del Ejecutivo con acuerdo de 2/3 del Senado', 5,
    'El Presidente propone al Procurador General de la Nación (MPF) y al Defensor General de la Nación (MPD).',
-   'Constitución Nacional, Art. 120; Ley 27.148',
+   'Constitución Nacional, Art. 120; Ley 27.148; Ley 27.149',
    'https://servicios.infoleg.gob.ar/infolegInternet/anexos/245000-249999/247833/norma.htm',
    'InfoLEG / Ley 27.148'),
 
   (22, 66, 15, 'designacion_remocion', 'acuerdo_senado_mpn', TRUE,
    'Acuerdo calificado de 2/3 del Senado para jefaturas del Ministerio Público', 5,
    'Sin mayoría de dos tercios en el Senado no puede designarse titular efectivo de la Procuración General ni de la Defensoría General.',
-   'Constitución Nacional, Art. 120; Ley 27.148',
+   'Constitución Nacional, Art. 120; Ley 27.148; Ley 27.149',
    'https://servicios.infoleg.gob.ar/infolegInternet/anexos/245000-249999/247833/norma.htm',
    'InfoLEG / Ley 27.148'),
 
@@ -237,16 +238,16 @@ VALUES
   (31, 2, 116, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
    'Procurador del Tesoro designado directamente por el Presidente', 4,
    'El jefe del Cuerpo de Abogados del Estado y máxima instancia de dictamen jurídico del Ejecutivo es designado y removido por el PEN.',
-   'Constitución Nacional, Art. 99 inc. 7; Ley 12.954 [VERIFICAR NORMATIVA]',
-   NULL,
-   'InfoLEG / Constitución Nacional'),
+   'Constitución Nacional, Art. 99 inc. 7; Ley 12.954',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/28956/norma.htm',
+   'InfoLEG / Ley 12.954'),
 
   (32, 2, 72, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
    'Secretario de Inteligencia designado y removido unilateralmente por el Presidente', 5,
    'El Presidente nombra directamente al jefe de la SIDE y dispone sobre el sistema de inteligencia y sus partidas reservadas.',
-   'Constitución Nacional, Art. 99 inc. 7; Ley 25.520 [VERIFICAR NORMATIVA]',
-   NULL,
-   'InfoLEG / Constitución Nacional'),
+   'Constitución Nacional, Art. 99 inc. 7; Ley 25.520',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/70000-74999/72134/texact.htm',
+   'InfoLEG / Ley 25.520'),
 
   (33, 2, 106, 'designacion_remocion', 'comandancia_fuerzas_armadas', TRUE,
    'Comandante en Jefe designa cúpula; ascensos superiores exigen acuerdo del Senado', 5,
@@ -270,7 +271,7 @@ VALUES
    'InfoLEG / Ley 24.284'),
 
   -- ==========================================================================
-  -- 3. DIMENSIÓN CONTRAPESOS Y VETO (Control constitucional, veto, juicio político)
+  -- 3. DIMENSIÓN CONTRAPESOS Y VETO — FRENOS CONSTITUCIONALES NACIONALES
   -- ==========================================================================
   (36, 69, 3, 'contrapeso_veto', 'control_constitucionalidad', FALSE,
    'Declaración de inconstitucionalidad de leyes del Congreso en casos concretos', 5,
@@ -289,9 +290,9 @@ VALUES
   (38, 69, 200, 'contrapeso_veto', 'control_constitucionalidad_federal', FALSE,
    'Recurso Extraordinario Federal sobre constituciones, leyes y fallos provinciales', 5,
    'La Corte Suprema garantiza la supremacía de la Constitución Nacional sobre normas y sentencias de todas las provincias y CABA.',
-   'Constitución Nacional, Arts. 31 y 116; Ley 48, Art. 14 [VERIFICAR NORMATIVA]',
-   NULL,
-   'InfoLEG / Constitución Nacional'),
+   'Constitución Nacional, Arts. 31 y 116; Ley 48, Art. 14',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/15000-19999/16531/norma.htm',
+   'InfoLEG / Ley 48'),
 
   (39, 2, 3, 'contrapeso_veto', 'veto_legislativo', FALSE,
    'Veto total o parcial de leyes; el Congreso necesita 2/3 en ambas Cámaras para insistir', 5,
@@ -303,9 +304,9 @@ VALUES
   (40, 3, 2, 'contrapeso_veto', 'insistencia_y_rechazo_dnu', TRUE,
    'Insistencia con 2/3 ante veto y rechazo bicameral de DNUs', 5,
    'El Congreso puede revertir un veto presidencial con dos tercios de ambas Cámaras o derogar DNUs mediante rechazo de Diputados y Senado.',
-   'Constitución Nacional, Arts. 83 y 99 inc. 3',
-   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
-   'InfoLEG / Constitución Nacional'),
+   'Constitución Nacional, Arts. 83 y 99 inc. 3; Ley 26.122',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/115000-119999/116133/norma.htm',
+   'InfoLEG / Ley 26.122'),
 
   (41, 65, 2, 'contrapeso_veto', 'acusacion_juicio_politico', TRUE,
    'Acusación por mayoría de 2/3 de Diputados contra Presidente, Vice, JGM y Ministros', 4,
@@ -371,14 +372,14 @@ VALUES
    'InfoLEG / Ley 24.156'),
 
   -- ==========================================================================
-  -- 4. DIMENSIÓN COERCIÓN Y PALANCA FISCAL (ATN, deuda, partidas, caja real)
+  -- 4. DIMENSIÓN COERCIÓN Y PALANCA FISCAL — CAJA MACRO
   -- ==========================================================================
   (50, 4, 200, 'coercion_fiscal', 'atn_y_autorizacion_deuda', FALSE,
    'Discrecionalidad sobre ATN, transferencias no automáticas y avales de deuda provincial', 5,
    'El Ministerio de Economía administra los Aportes del Tesoro Nacional (ATN) y las autorizaciones de endeudamiento provincial, principal palanca fáctica Nación–Provincias.',
-   'Ley 23.548, Art. 5 (ATN); Ley 25.917 [VERIFICAR NORMATIVA]',
-   NULL,
-   'InfoLEG / Secretaría de Hacienda'),
+   'Ley 23.548, Art. 5 (ATN); Ley 25.917, Art. 25',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/95000-99999/97769/norma.htm',
+   'InfoLEG / Ley 25.917'),
 
   (51, 3, 200, 'coercion_fiscal', 'piso_coparticipacion_automatica', TRUE,
    'Goteo diario automático; reformarla requiere ley-convenio aprobada por TODAS las provincias', 5,
@@ -430,14 +431,14 @@ VALUES
    'InfoLEG / Constitución Nacional'),
 
   -- ==========================================================================
-  -- 5. DIMENSIÓN INFLUENCIA EXTERNA (Condicionalidad supranacional real)
+  -- 5. DIMENSIÓN INFLUENCIA EXTERNA — MULTILATERALES ORIGINALES
   -- ==========================================================================
   (58, 13, 4, 'influencia_externa', 'condicionalidad_macroeconomica', TRUE,
-   'Revisiones trimestrales de metas fiscales; nuevos acuerdos de deuda exigen ley del Congreso', 5,
-   'El FMI establece metas fiscales, de gasto y reformas estructurales condicionando desembolsos y acceso a financiamiento externo.',
-   'Convenio Constitutivo del FMI; Ley 27.612 [VERIFICAR NORMATIVA]',
-   NULL,
-   'Portal institucional FMI / InfoLEG'),
+   'Revisiones trimestrales de metas fiscales; nuevos acuerdos con el FMI exigen ley del Congreso', 5,
+   'El FMI establece metas fiscales, de gasto y reformas estructurales condicionando desembolsos; la Ley 27.612 exige aprobación parlamentaria para programas con el organismo.',
+   'Convenio Constitutivo del FMI; Ley 27.612, Art. 2',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/346853/norma.htm',
+   'InfoLEG / Ley 27.612'),
 
   (59, 13, 11, 'influencia_externa', 'metas_reservas_monetarias', FALSE,
    'Metas cuantitativas de reservas internacionales netas, emisión y régimen cambiario', 5,
@@ -479,7 +480,801 @@ VALUES
    'El Banco Mundial otorga financiamiento programático sujeto a cumplimiento de metas sectoriales y auditorías fiduciarias.',
    'Convenio Constitutivo del BIRF (Banco Mundial)',
    'https://www.worldbank.org/',
-   'Portal institucional Banco Mundial')
+   'Portal institucional Banco Mundial'),
+
+  -- ==========================================================================
+  -- 6. EXPANSIÓN BICAMERAL, JUDICIAL Y MINISTERIO PÚBLICO (IDs 65..82)
+  -- ==========================================================================
+  (65, 65, 3, 'normativa', 'iniciativa_exclusiva_impuestos', FALSE,
+   'Cámara de origen exclusiva en leyes sobre contribuciones e impuestos y reclutamiento de tropas', 5,
+   'Ningún proyecto de reforma tributaria o creación de impuestos puede iniciarse por el Senado: la Cámara de Diputados detenta el monopolio constitucional de origen.',
+   'Constitución Nacional, Art. 52',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (66, 66, 3, 'normativa', 'camara_origen_coparticipacion', TRUE,
+   'Cámara de origen exclusiva para Ley-Convenio de Coparticipación y crecimiento armónico federal', 5,
+   'El Senado es cámara de origen obligatoria en la reforma de la Coparticipación Federal, otorgando poder de agenda inicial a las provincias.',
+   'Constitución Nacional, Art. 75 incs. 2 y 19',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (67, 66, 14, 'designacion_remocion', 'acuerdo_jueces_federales', TRUE,
+   'Acuerdo del Senado en sesión pública indispensable para nombrar jueces federales inferiores', 5,
+   'El Senado controla la integración de toda la justicia federal y nacional (cámaras, juzgados federales y tribunales orales) mediante el otorgamiento o bloqueo de pliegos.',
+   'Constitución Nacional, Art. 99 inc. 4',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (68, 66, 23, 'designacion_remocion', 'acuerdo_embajadores', TRUE,
+   'Nombramiento y remoción de embajadores y ministros plenipotenciarios exige acuerdo del Senado', 4,
+   'El Senado condiciona la conducción diplomática del Ministerio de Relaciones Exteriores mediante acuerdos para embajadores políticos y de carrera.',
+   'Constitución Nacional, Art. 99 inc. 7',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (69, 66, 106, 'designacion_remocion', 'acuerdo_ascensos_militares', TRUE,
+   'Ascensos de oficiales superiores de las Fuerzas Armadas requieren acuerdo del Senado', 4,
+   'El Senado fiscaliza y autoriza los ascensos de generales, almirantes y brigadieres, condicionando la conducción superior del Estado Mayor Conjunto.',
+   'Constitución Nacional, Art. 99 inc. 13',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (70, 68, 4, 'contrapeso_veto', 'auditoria_tecnica_presupuestaria', FALSE,
+   'Informes técnicos independientes de costo fiscal y ejecución presupuestaria al Congreso', 3,
+   'La Oficina de Presupuesto del Congreso (OPC) reduce la asimetría de información frente al Ministerio de Economía estimando impacto fiscal de leyes y decretos.',
+   'Ley 27.343, Art. 2 — Creación de la OPC',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/265000-269999/269677/norma.htm',
+   'InfoLEG / Ley 27.343'),
+
+  (71, 67, 2, 'contrapeso_veto', 'legitimacion_procesal_colectiva', FALSE,
+   'Acciones de amparo colectivo y exhortaciones contra actos u omisiones de la APN', 3,
+   'La Defensoría del Pueblo posee legitimación procesal constitucional para litigar contra decisiones del Ejecutivo y concesionarios de servicios públicos (debilitada por vacancia).',
+   'Constitución Nacional, Art. 86; Ley 24.284',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/839/norma.htm',
+   'InfoLEG / Ley 24.284'),
+
+  (72, 69, 29, 'designacion_remocion', 'presidencia_superintendencia_cmn', FALSE,
+   'Presidencia de la Corte Suprema sobre el Consejo de la Magistratura y superintendencia judicial', 4,
+   'La presidencia del Consejo de la Magistratura recae en el presidente de la Corte Suprema, articulando la administración y disciplina del Poder Judicial.',
+   'Constitución Nacional, Art. 114; Ley 24.937',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/47101/norma.htm',
+   'InfoLEG / Ley 24.937'),
+
+  (73, 29, 14, 'coercion_fiscal', 'administracion_presupuesto_judicial', FALSE,
+   'Administración de recursos, infraestructura y presupuesto del Poder Judicial Federal', 4,
+   'El Consejo de la Magistratura ejecuta el presupuesto de los tribunales federales y nacionales inferiores, definiendo designaciones de personal y recursos materiales.',
+   'Constitución Nacional, Art. 114 inc. 3; Ley 24.937',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/47101/norma.htm',
+   'InfoLEG / Ley 24.937'),
+
+  (74, 30, 4, 'contrapeso_veto', 'investigacion_delitos_economicos', FALSE,
+   'Fiscales federales y procuradurías especializadas (PROCELAC/PIA) sobre ilícitos económicos', 4,
+   'El Ministerio Público Fiscal impulsa investigaciones penales por lavado, fraude fiscal, contrabando y contrataciones irregulares con alcance sobre la órbita económica.',
+   'Constitución Nacional, Art. 120; Ley 27.148',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/245000-249999/247833/norma.htm',
+   'InfoLEG / Ley 27.148'),
+
+  (75, 30, 200, 'contrapeso_veto', 'persecucion_penal_federal_territorial', FALSE,
+   'Jurisdicción federal directa en todo el país (narcotráfico, trata, contrabando, delitos federales)', 4,
+   'La Procuración General de la Nación despliega fiscales federales en las 24 jurisdicciones sin depender de los gobernadores ni poderes judiciales locales.',
+   'Constitución Nacional, Art. 120; Ley 27.148',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/245000-249999/247833/norma.htm',
+   'InfoLEG / Ley 27.148'),
+
+  (76, 70, 14, 'contrapeso_veto', 'defensa_publica_garantias', FALSE,
+   'Defensa penal pública, litigio estratégico y control de garantías procesales', 3,
+   'La Defensoría General de la Nación actúa con autonomía funcional frente a jueces y fiscales para tutelar garantías constitucionales y derechos colectivos.',
+   'Constitución Nacional, Art. 120; Ley 27.149',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/245000-249999/247953/norma.htm',
+   'InfoLEG / Ley 27.149'),
+
+  (77, 116, 4, 'normativa', 'dictamen_juridico_vinculante', FALSE,
+   'Doctrina jurídica obligatoria para el Cuerpo de Abogados del Estado y defensa en arbitrajes', 4,
+   'La Procuración del Tesoro emite dictámenes vinculantes para todos los servicios jurídicos ministeriales y lidera la defensa del Estado en tribunales internacionales (CIADI).',
+   'Ley 12.954 — Cuerpo de Abogados del Estado',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/28956/norma.htm',
+   'InfoLEG / Ley 12.954'),
+
+  (78, 23, 3, 'normativa', 'negociacion_tratados_internacionales', TRUE,
+   'Firma del Ejecutivo + aprobación obligatoria del Congreso (jerarquía constitucional exige 2/3)', 4,
+   'Cancillería negocia y firma tratados internacionales y acuerdos comerciales, pero su vigencia interna exige aprobación por ley del Congreso (y 2/3 para jerarquía constitucional).',
+   'Constitución Nacional, Arts. 75 inc. 22 y 99 inc. 11',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (79, 3, 2, 'normativa', 'delegacion_facultades_ley_bases', TRUE,
+   'Delegación legislativa temporaria en emergencia administrativa, económica, financiera y energética', 5,
+   'La Ley 27.742 delegó facultades legislativas extraordinarias al PEN para reorganizar organismos públicos, privatizar empresas y modificar o disolver fondos fiduciarios.',
+   'Constitución Nacional, Art. 76; Ley 27.742, Arts. 1 a 5',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/407982/norma.htm',
+   'InfoLEG / Ley 27.742'),
+
+  (80, 10, 4, 'contrapeso_veto', 'auditoria_externa_deuda_y_cajas', FALSE,
+   'Auditoría externa ex-post de deuda pública, contratos, fideicomisos y ejecución de Economía', 4,
+   'La AGN fiscaliza operaciones de crédito público, renegociaciones contractuales y gestión patrimonial en la órbita del Ministerio de Economía.',
+   'Constitución Nacional, Art. 85; Ley 24.156, Art. 118',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/408/norma.htm',
+   'InfoLEG / Ley 24.156'),
+
+  (81, 10, 11, 'contrapeso_veto', 'auditoria_externa_bcra', FALSE,
+   'Control externo sobre balances y gestión del Banco Central para el Congreso', 3,
+   'La AGN interviene en la auditoría externa de los estados contables del BCRA e informa al Poder Legislativo.',
+   'Constitución Nacional, Art. 85; Ley 24.144, Art. 36',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/542/norma.htm',
+   'InfoLEG / Ley 24.144'),
+
+  (82, 65, 17, 'contrapeso_veto', 'informe_mensual_interpelacion', FALSE,
+   'Obligación constitucional del Jefe de Gabinete de concurrir alternativamente a cada Cámara', 3,
+   'Diputados y Senado controlan la gestión administrativa mediante informes mensuales obligatorios e interpelaciones al Jefe de Gabinete.',
+   'Constitución Nacional, Art. 101',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  -- ==========================================================================
+  -- 7. PODER EJECUTIVO PROFUNDO: GABINETE, CAJAS, DATO, INTELIGENCIA Y FUERZAS (IDs 83..118)
+  -- ==========================================================================
+  (83, 2, 16, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Conducción directa de la Secretaría General, Legal y Técnica, SIDE y Comunicación', 5,
+   'El Presidente designa y remueve sin filtros a los secretarios con rango ministerial del entorno presidencial (Presidencia de la Nación).',
+   'Constitución Nacional, Art. 99 inc. 7; Decreto 50/2019',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/332679/norma.htm',
+   'InfoLEG / Decreto 50/2019'),
+
+  (84, 2, 18, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Capital Humano (Educación, Trabajo, ANSES)', 5,
+   'El Presidente controla mediante designación directa la megacartera que agrupa seguridad social, trabajo, educación y asistencia alimentaria.',
+   'Constitución Nacional, Art. 99 inc. 7; Decreto 8/2023',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48853/norma.htm',
+   'InfoLEG / Ley de Ministerios'),
+
+  (85, 2, 19, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Seguridad (4 Fuerzas Federales)', 5,
+   'El Presidente ejerce control directo sobre la política de seguridad interior y el mando político de Policía Federal, Gendarmería, Prefectura y PSA.',
+   'Constitución Nacional, Art. 99 inc. 7; Ley 24.059',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (86, 2, 20, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Defensa', 5,
+   'El Presidente nombra directamente al Ministro de Defensa para ejercer la conducción civil de las Fuerzas Armadas y la política militar.',
+   'Constitución Nacional, Art. 99 inc. 7; Ley 23.554',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/20000-24999/23554/norma.htm',
+   'InfoLEG / Ley 23.554'),
+
+  (87, 2, 21, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Justicia', 4,
+   'El Presidente controla la cartera que articula relación con el Poder Judicial, registros nacionales, IGJ, OA y UIF.',
+   'Constitución Nacional, Art. 99 inc. 7; Ley 22.520',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48853/norma.htm',
+   'InfoLEG / Ley de Ministerios'),
+
+  (88, 2, 22, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Salud', 4,
+   'El Presidente designa directamente al titular de Salud con tutela sobre ANMAT, Superintendencia de Servicios de Salud y PAMI.',
+   'Constitución Nacional, Art. 99 inc. 7; Ley 22.520',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48853/norma.htm',
+   'InfoLEG / Ley de Ministerios'),
+
+  (89, 2, 23, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Canciller (Relaciones Exteriores)', 4,
+   'El Presidente conduce la política exterior y designa directamente al Canciller de la Nación.',
+   'Constitución Nacional, Art. 99 incs. 7 y 11',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (90, 2, 24, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación y remoción unilateral del Ministro de Desregulación y Transformación del Estado', 4,
+   'El Presidente designa directamente al ministro encargado de la reforma regulatoria, dotaciones y rediseño administrativo del Estado.',
+   'Constitución Nacional, Art. 99 inc. 7; Decreto 585/2024',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/400000-404999/401752/norma.htm',
+   'InfoLEG / Decreto 585/2024'),
+
+  (91, 2, 43, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación directa del Director Ejecutivo de ANSES sin acuerdo parlamentario', 5,
+   'El Ejecutivo designa unilateralmente al titular de ANSES, que administra el mayor presupuesto del Estado y el Fondo de Garantía de Sustentabilidad.',
+   'Constitución Nacional, Art. 99 inc. 7; Ley 24.241',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/659/texact.htm',
+   'InfoLEG / Ley 24.241'),
+
+  (92, 2, 47, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Intervención y designación ejecutiva directa de la conducción de PAMI', 4,
+   'Pese a su diseño autárquico por Ley 19.032, el Ejecutivo designa de hecho la dirección ejecutiva de la mayor obra social de América Latina.',
+   'Ley 19.032 — Creación del INSSJP (PAMI)',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/15000-19999/19032/texact.htm',
+   'InfoLEG / Ley 19.032'),
+
+  (93, 2, 77, 'designacion_remocion', 'nombramiento_intervencion_regulador', FALSE,
+   'Designación directa de mayoría del directorio e intervención del ente de comunicaciones', 4,
+   'El PEN controla el regulador del espectro radioeléctrico, telecomunicaciones y servicios audiovisuales (ENACOM).',
+   'Decreto 267/2015',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/255000-259999/256914/texact.htm',
+   'InfoLEG / Decreto 267/2015'),
+
+  (94, 71, 2, 'normativa', 'control_legalidad_y_boletin_oficial', FALSE,
+   'Filtro jurídico obligatorio de todos los decretos, DNUs, proyectos de ley y Boletín Oficial', 4,
+   'La Secretaría Legal y Técnica revisa la técnica jurídica de toda norma firmada por el Presidente y controla su publicación en el Boletín Oficial (condición de vigencia).',
+   'Decreto 50/2019 — Organigrama de la APN',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/332679/norma.htm',
+   'InfoLEG / Decreto 50/2019'),
+
+  (95, 16, 72, 'coercion_fiscal', 'asignacion_gastos_reservados', FALSE,
+   'Asignación y refuerzo por DNU de fondos reservados de inteligencia con bajo escrutinio público', 5,
+   'Presidencia canaliza partidas reservadas hacia la SIDE; su control recae exclusivamente en la Comisión Bicameral de Fiscalización de Organismos de Inteligencia.',
+   'Ley 25.520, Título VII — Control Parlamentario y Fondos Reservados',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/70000-74999/72134/texact.htm',
+   'InfoLEG / Ley 25.520'),
+
+  (96, 16, 73, 'coercion_fiscal', 'pauta_y_comunicacion_oficial', FALSE,
+   'Administración discrecional de pauta oficial, medios públicos y comunicación gubernamental', 4,
+   'La Secretaría de Comunicación y Medios maneja la asignación de publicidad oficial y la estructura de medios estatales con alto impacto en agenda pública.',
+   'Decreto 50/2019 — Organigrama de la APN',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/330000-334999/332679/norma.htm',
+   'InfoLEG / Decreto 50/2019'),
+
+  (97, 4, 84, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación directa del Director del INDEC bajo órbita del Ministerio de Economía', 5,
+   'El Ejecutivo nombra y remueve sin acuerdo parlamentario al titular del organismo que produce los datos oficiales de inflación, PBI y pobreza.',
+   'Ley 17.622 — Sistema Estadístico Nacional',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/27751/norma.htm',
+   'InfoLEG / Ley 17.622'),
+
+  (98, 84, 4, 'normativa', 'indice_ipc_indexacion_deuda', FALSE,
+   'El IPC oficial fija automáticamente la actualización de bonos CER, jubilaciones, tarifas y contratos', 5,
+   'Poder fáctico del dato oficial: el Índice de Precios al Consumidor del INDEC indexa billones en deuda soberana CER, movilidad previsional y contratos públicos/privados.',
+   'Ley 17.622 — Sistema Estadístico Nacional',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/27751/norma.htm',
+   'InfoLEG / Ley 17.622'),
+
+  (99, 4, 5, 'coercion_fiscal', 'llave_cuotas_presupuestarias', FALSE,
+   'Control centralizado de cuotas de compromiso, devengado y pagos diarios del Tesoro', 5,
+   'A través de la Secretaría de Hacienda (ONP y TGN), Economía controla el ritmo real de desembolsos a todos los ministerios, universidades y organismos.',
+   'Ley 24.156, Arts. 34 y 74',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/408/norma.htm',
+   'InfoLEG / Ley 24.156'),
+
+  (100, 5, 87, 'coercion_fiscal', 'autorizacion_pagos_tesoro', FALSE,
+   'Programación de caja diaria y liberación efectiva de órdenes de pago en la Cuenta Única', 5,
+   'La Tesorería General de la Nación concentra la Cuenta Única del Tesoro (CUT) y ejecuta físicamente los pagos aprobados por Hacienda.',
+   'Ley 24.156, Arts. 72 a 80',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/408/norma.htm',
+   'InfoLEG / Ley 24.156'),
+
+  (101, 5, 86, 'normativa', 'formulacion_techo_presupuestario', FALSE,
+   'Fijación de techos presupuestarios y evaluación técnica de créditos de toda la APN', 4,
+   'La Oficina Nacional de Presupuesto traduce las metas fiscales de Economía en techos de gasto obligatorios para cada jurisdicción.',
+   'Ley 24.156, Art. 17',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/408/norma.htm',
+   'InfoLEG / Ley 24.156'),
+
+  (102, 35, 89, 'normativa', 'fiscalizacion_tributaria_coactiva', FALSE,
+   'Determinación de oficio, embargos preventivos, exclusiones fiscales y querellas penales tributarias', 5,
+   'ARCA ejerce a través de la DGI el poder coactivo tributario sobre contribuyentes, empresas y agentes de retención en todo el país.',
+   'Decreto 953/2024',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/405666/norma.htm',
+   'InfoLEG / Decreto 953/2024'),
+
+  (103, 35, 90, 'normativa', 'control_aduanero_comercio_exterior', FALSE,
+   'Control físico y documental de importaciones, exportaciones, aforos y derechos de exportación', 5,
+   'La Dirección General de Aduanas controla el paso de bienes en fronteras y puertos, aplicando retenciones, aranceles y sanciones aduaneras.',
+   'Decreto 953/2024',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/405666/norma.htm',
+   'InfoLEG / Decreto 953/2024'),
+
+  (104, 4, 34, 'coercion_fiscal', 'tarifas_y_subsidios_energeticos', FALSE,
+   'Fijación de precios estacionales de energía, subsidios a CAMMESA/ENARSA y segmentación tarifaria', 5,
+   'Economía y la Secretaría de Energía definen el esquema de tarifas y subsidios de luz y gas, uno de los mayores rubros de gasto y poder regulatorio.',
+   'Ley 24.065; Ley 24.076',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/464/texact.htm',
+   'InfoLEG / Ley 24.065'),
+
+  (105, 4, 37, 'designacion_remocion', 'intervencion_regulador_electrico', FALSE,
+   'Designación e intervención recurrente del directorio del ENRE por el Poder Ejecutivo', 4,
+   'Pese a la autarquía prevista en la Ley 24.065, la conducción del ente eléctrico ha estado sujeta a intervenciones del Ejecutivo para alinear política tarifaria.',
+   'Ley 24.065, Arts. 54 y 57',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/464/texact.htm',
+   'InfoLEG / Ley 24.065'),
+
+  (106, 4, 38, 'designacion_remocion', 'intervencion_regulador_gas', FALSE,
+   'Designación e intervención recurrente del directorio de ENARGAS por el Poder Ejecutivo', 4,
+   'El ente regulador del gas (transporte y distribución) opera bajo fuerte tutela ejecutiva mediante intervenciones y directivas de la Secretaría de Energía.',
+   'Ley 24.076, Arts. 50 y 54',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/475/texact.htm',
+   'InfoLEG / Ley 24.076'),
+
+  (107, 4, 85, 'normativa', 'regulacion_mercado_asegurador', FALSE,
+   'Supervisión de reservas técnicas, inversiones obligatorias y habilitación de aseguradoras', 3,
+   'La Superintendencia de Seguros de la Nación regula las inversiones y solvencia del mercado asegurador (inversor institucional clave en deuda pública).',
+   'Ley 20.091 — Entidades de Seguros y su Control',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/20000-24999/20411/norma.htm',
+   'InfoLEG / Ley 20.091'),
+
+  (108, 43, 57, 'coercion_fiscal', 'participacion_accionaria_fgs', FALSE,
+   'Administración del FGS con tenencias accionarias y voto en directorios de empresas privadas', 5,
+   'ANSES gestiona el Fondo de Garantía de Sustentabilidad, otorgando al Estado peso accionario y directores en empresas estratégicas cotizantes y tenencia masiva de bonos soberanos.',
+   'Ley 26.425 — Creación del SIPA y FGS',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/145000-149999/147044/texact.htm',
+   'InfoLEG / Ley 26.425'),
+
+  (109, 18, 42, 'normativa', 'homologacion_paritarias_y_personeria', FALSE,
+   'Homologación de convenios colectivos, conciliación obligatoria y otorgamiento de personería gremial', 5,
+   'La Secretaría de Trabajo detenta la llave regulatoria de las paritarias salariales y la personería sindical en todo el país, principal palanca estatal frente a gremios y cámaras.',
+   'Ley 22.520; Ley 24.557 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Secretaría de Trabajo'),
+
+  (110, 18, 41, 'coercion_fiscal', 'financiamiento_universitario_y_educativo', FALSE,
+   'Distribución de partidas universitarias, becas y transferencias educativas nacionales', 4,
+   'La Secretaría de Educación gestiona los fondos de funcionamiento de universidades nacionales y convenios de financiamiento educativo con provincias.',
+   'Ley 22.520; Ley 24.156',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/408/norma.htm',
+   'InfoLEG / Presupuesto Abierto'),
+
+  (111, 18, 98, 'coercion_fiscal', 'gestion_planes_y_asistencia_social', FALSE,
+   'Asignación directa de programas alimentarios y transferencias sociales no contributivas', 4,
+   'La Secretaría de Niñez, Adolescencia y Familia concentra programas de asistencia directa de alto peso territorial y político.',
+   'Decreto 8/2023 — Ley de Ministerios',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48853/norma.htm',
+   'InfoLEG / Ley de Ministerios'),
+
+  (112, 19, 102, 'designacion_remocion', 'mando_politico_fuerza_federal', FALSE,
+   'Conducción política, designación de jefaturas y despliegue operativo de la Policía Federal', 5,
+   'El Ministerio de Seguridad designa la cúpula y dirige los despliegues federales e investigaciones de la Policía Federal Argentina.',
+   'Ley 24.059 — Ley de Seguridad Interior [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Ley 24.059'),
+
+  (113, 19, 103, 'designacion_remocion', 'mando_politico_fuerza_federal', FALSE,
+   'Conducción política y despliegue fronterizo/urbano de Gendarmería Nacional', 5,
+   'El Ministerio de Seguridad conduce a Gendarmería Nacional en custodia de fronteras, rutas nacionales y operativos federales en provincias.',
+   'Ley 24.059 — Ley de Seguridad Interior [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Ley 24.059'),
+
+  (114, 19, 104, 'designacion_remocion', 'mando_politico_fuerza_federal', FALSE,
+   'Conducción política de Prefectura Naval en vías navegables, puertos y seguridad interior', 4,
+   'El Ministerio de Seguridad conduce a Prefectura Naval Argentina en jurisdicción marítima, fluvial, portuaria y operativos federales.',
+   'Ley 24.059 — Ley de Seguridad Interior [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Ley 24.059'),
+
+  (115, 19, 105, 'designacion_remocion', 'mando_politico_fuerza_federal', FALSE,
+   'Conducción política de la Policía de Seguridad Aeroportuaria en todos los aeropuertos', 4,
+   'El Ministerio de Seguridad dirige a la PSA en el control de seguridad y delitos complejos en el sistema aeroportuario nacional.',
+   'Ley 24.059 — Ley de Seguridad Interior [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Ley 24.059'),
+
+  (116, 20, 106, 'normativa', 'conduccion_civil_defensa', FALSE,
+   'Directivas de política de defensa y planeamiento militar conjunto subordinado al poder civil', 5,
+   'El Ministerio de Defensa ejerce la dirección civil de las Fuerzas Armadas a través del Estado Mayor Conjunto.',
+   'Ley 23.554 — Ley de Defensa Nacional',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/20000-24999/23554/norma.htm',
+   'InfoLEG / Ley 23.554'),
+
+  (117, 22, 113, 'coercion_fiscal', 'redistribucion_fondo_obras_sociales', FALSE,
+   'Regulación de obras sociales sindicales, prepagas y distribución del Fondo Solidario de Redistribución', 5,
+   'A través de la Superintendencia de Servicios de Salud (SSS), el Ejecutivo administra el Fondo Solidario de Redistribución (FSR), una palanca económica decisiva frente a los sindicatos.',
+   'Decreto 1615/1996 — Superintendencia de Servicios de Salud',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/40000-44999/40391/texact.htm',
+   'InfoLEG / Decreto 1615/1996'),
+
+  (118, 22, 112, 'normativa', 'autorizacion_sanitaria_medicamentos', FALSE,
+   'Habilitación vinculante de medicamentos, alimentos y tecnología médica en todo el país', 4,
+   'La ANMAT controla registros sanitarios y autorizaciones de comercialización del mercado farmacéutico y alimentario argentino.',
+   'Decreto 1490/1992 — Creación de la ANMAT',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/436/norma.htm',
+   'InfoLEG / Decreto 1490/1992'),
+
+  (119, 21, 46, 'normativa', 'fiscalizacion_societaria_igj', FALSE,
+   'Control de legalidad, inscripción e intervención de sociedades comerciales y fundaciones en CABA', 3,
+   'La IGJ ejerce poder de policía societaria sobre personas jurídicas con domicilio en CABA, incluyendo sociedades anónimas, extranjeras y asociaciones civiles.',
+   'Ley 22.315 — Ley Orgánica de la IGJ',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/20000-24999/22315/norma.htm',
+   'InfoLEG / Ley 22.315'),
+
+  (120, 24, 117, 'normativa', 'reglas_contrataciones_publicas', FALSE,
+   'Normativa central de compras, licitaciones y sistema COMPR.AR para toda la APN', 3,
+   'La Oficina Nacional de Contrataciones fija reglas, pliegos y registros de proveedores que condicionan el gasto en bienes y servicios del Estado Nacional.',
+   'Decreto 585/2024; Decreto 1023/2001 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Contrataciones Públicas'),
+
+  -- ==========================================================================
+  -- 8. PODER REAL SOBRE FONDOS FIDUCIARIOS Y CAJAS EXTRAPRESUPUESTARIAS (IDs 121..128)
+  -- ==========================================================================
+  (121, 2, 7, 'coercion_fiscal', 'facultad_disolucion_fideicomiso', FALSE,
+   'Facultad delegada (Ley 27.742) para modificar, transformar o disolver fondos fiduciarios públicos', 5,
+   'El Poder Ejecutivo ejerció facultades delegadas para disolver y liquidar el FFFIR, reabsorbiendo su gestión y cartera de préstamos provinciales.',
+   'Ley 27.742, Art. 5; Decreto 463/2025',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/407982/norma.htm',
+   'InfoLEG / Ley 27.742'),
+
+  (122, 2, 59, 'coercion_fiscal', 'facultad_disolucion_fideicomiso', FALSE,
+   'Disolución ejecutiva directa por decreto delegado bajo Ley 27.742', 4,
+   'El Ejecutivo disolvió el Fondo Fiduciario Pro.Cre.Ar mediante Decreto 1018/2024, transfiriendo administración y liquidación a la órbita de Economía.',
+   'Ley 27.742, Art. 5; Decreto 1018/2024',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/406268/norma.htm',
+   'InfoLEG / Decreto 1018/2024'),
+
+  (123, 2, 131, 'coercion_fiscal', 'facultad_disolucion_fideicomiso', FALSE,
+   'Reasignación de recursos afectados y disolución de fideicomiso de integración socio urbana', 4,
+   'El Ejecutivo redujo asignaciones y avanzó sobre la disolución del FISU en uso de facultades delegadas sobre fondos fiduciarios.',
+   'Ley 27.742, Art. 5',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/407982/norma.htm',
+   'InfoLEG / Ley 27.742'),
+
+  (124, 4, 123, 'coercion_fiscal', 'asignacion_fiduciaria_transporte', FALSE,
+   'Control de recursos específicos de combustibles destinados a subsidios y obras de transporte', 5,
+   'A través del FFSIT, el Ministerio de Economía controla el flujo millonario de subsidios al transporte automotor y ferroviario en AMBA e interior.',
+   'Ley 24.156; Ley 27.742 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Presupuesto Abierto'),
+
+  (125, 4, 125, 'coercion_fiscal', 'asignacion_fiduciaria_energia', FALSE,
+   'Administración de recargos en factura de gas para subsidios de Zona Fría (FFGAS)', 4,
+   'Economía gestiona los recursos afectados del FFGAS que financian subsidios residenciales de gas en amplias regiones del país.',
+   'Ley 25.565; Ley 27.637 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Secretaría de Energía'),
+
+  (126, 4, 140, 'coercion_fiscal', 'asistencia_financiera_provincial_ffdp', FALSE,
+   'Créditos y refinanciación de deudas provinciales a través del Fondo Fiduciario para el Desarrollo Provincial', 5,
+   'El FFDP actúa como brazo financiero del Ministerio de Economía para otorgar o retener asistencia crediticia y refinanciación a gobernadores.',
+   'Decreto 286/1995; Ley 27.742 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Secretaría de Hacienda'),
+
+  (127, 4, 40, 'designacion_remocion', 'tutela_fiduciaria_bice', FALSE,
+   'Designación de autoridades y uso del BICE Fideicomisos como administrador de cajas públicas', 4,
+   'Economía concentra en el BICE (y su sociedad fiduciaria) la administración operativa de múltiples fondos fiduciarios nacionales.',
+   'Decreto 2703/1991 — Constitución del BICE',
+   'https://www.infoleg.gob.ar/',
+   'InfoLEG / BICE'),
+
+  (128, 4, 132, 'coercion_fiscal', 'garantias_credito_pyme_fogar', FALSE,
+   'Control de garantías soberanas y fondeo para crédito productivo MiPyME', 3,
+   'A través del FOGAR, Economía orienta avales estatales que definen el acceso al crédito bancario de pequeñas y medianas empresas.',
+   'Ley 25.300; Ley 27.440 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Secretaría de Industria'),
+
+  -- ==========================================================================
+  -- 9. PODER REAL FEDERAL, PROVINCIAL Y MUNICIPAL (IDs 129..162)
+  -- ==========================================================================
+  (129, 200, 69, 'contrapeso_veto', 'accion_competencia_originaria_csjn', FALSE,
+   'Las provincias litigan directamente en instancia originaria ante la Corte Suprema contra la Nación', 5,
+   'Mecanismo de defensa federal real: las provincias y CABA acuden directamente a la Corte Suprema para frenar decretos nacionales que alteren coparticipación o competencias locales.',
+   'Constitución Nacional, Art. 117',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (130, 69, 202, 'contrapeso_veto', 'fallo_coparticipacion_autonomia_caba', FALSE,
+   'Medidas cautelares y fallos vinculantes sobre masa coparticipable y estatus constitucional de CABA', 5,
+   'La Corte Suprema actúa como árbitro último de los conflictos fiscales y de autonomía entre la Nación y la Ciudad Autónoma de Buenos Aires.',
+   'Constitución Nacional, Arts. 117 y 129',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (131, 4, 203, 'coercion_fiscal', 'transferencias_y_avales_pba', FALSE,
+   'Autorización de deuda provincial, fondos de fortalecimiento fiscal y subsidios AMBA', 5,
+   'La Provincia de Buenos Aires (38% de la población nacional) depende críticamente de autorizaciones de deuda, fondos compensadores y subsidios de transporte/energía definidos por Economía.',
+   'Ley 23.548; Ley 25.917, Art. 25',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/95000-99999/97769/norma.htm',
+   'InfoLEG / Ley 25.917'),
+
+  (132, 4, 202, 'coercion_fiscal', 'transferencias_y_coparticipacion_caba', FALSE,
+   'Coeficiente de coparticipación fijado por Nación (fuera del bloque original Ley 23.548) y traspaso de servicios', 5,
+   'La cuota de coparticipación de CABA sale de la porción nacional y ha sido objeto de decretos de recorte y litigios ante la CSJN.',
+   'Constitución Nacional, Art. 129; Ley 23.548',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/20000-24999/21108/texact.htm',
+   'InfoLEG / Ley 23.548'),
+
+  (133, 4, 204, 'coercion_fiscal', 'cajas_previsionales_no_transferidas', FALSE,
+   'Giro o retención de fondos de ANSES/Tesoro para déficits de cajas jubilatorias provinciales', 4,
+   'Nación posee palanca fiscal sobre Córdoba (y otras 12 provincias) mediante las transferencias compensadoras a cajas previsionales no transferidas.',
+   'Ley 27.260; Ley 25.917 [VERIFICAR NORMATIVA]',
+   NULL,
+   'InfoLEG / Secretaría de Hacienda'),
+
+  (134, 4, 205, 'coercion_fiscal', 'cajas_y_obra_federal_santafe', FALSE,
+   'Compensaciones previsionales, hidrovía, retenciones agroexportadoras y obra vial nacional', 4,
+   'La relación Nación–Santa Fe se articula por deuda previsional, derechos de exportación agroindustrial y concesiones logísticas federales.',
+   'Ley 23.548; Ley 25.917',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/95000-99999/97769/norma.htm',
+   'InfoLEG / Ley 25.917'),
+
+  (135, 200, 204, 'normativa', 'poderes_no_delegados', FALSE,
+   'Constitución provincial, Legislatura unicameral, justicia local y régimen municipal autónomo', 4,
+   'Córdoba ejerce poderes no delegados con plena autonomía fiscal local y reconocimiento de cartas orgánicas municipales.',
+   'Constitución Nacional, Arts. 5, 121, 122 y 123',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (136, 200, 205, 'normativa', 'poderes_no_delegados', FALSE,
+   'Constitución provincial, justicia ordinaria, recaudación propia y régimen municipal', 4,
+   'Santa Fe conserva sus facultades no delegadas, administración tributaria propia y justicia provincial ordinaria.',
+   'Constitución Nacional, Arts. 5, 121, 122 y 123',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (137, 200, 206, 'normativa', 'poderes_no_delegados', FALSE,
+   'Constitución provincial, control fiscal y dominio originario de recursos hídricos y minerales', 4,
+   'Mendoza ejerce autonomía constitucional, normativa ambiental/minera propia y administración local de recursos naturales.',
+   'Constitución Nacional, Arts. 121, 122, 123 y 124',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (138, 200, 217, 'normativa', 'dominio_originario_recursos_naturales', FALSE,
+   'Dominio originario provincial de hidrocarburos (Vaca Muerta) y cobro de regalías', 5,
+   'El Art. 124 CN otorga a Neuquén (y demás provincias productoras) el dominio originario de yacimientos de gas y petróleo, generando poder real estratégico frente a la Nación.',
+   'Constitución Nacional, Art. 124',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm',
+   'InfoLEG / Constitución Nacional'),
+
+  (139, 11, 310, 'normativa', 'regulacion_bancaria', FALSE,
+   'Supervisión prudencial del BCRA y topes de financiamiento de bancos públicos al sector público provincial', 4,
+   'Aunque el Banco Provincia tiene Carta Orgánica propia y fuero histórico, opera bajo la regulación prudencial, encajes y liquidez del Banco Central.',
+   'Ley 24.144, Art. 4 — Carta Orgánica del BCRA',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/542/norma.htm',
+   'InfoLEG / Ley 24.144'),
+
+  (140, 11, 314, 'normativa', 'regulacion_bancaria', FALSE,
+   'Regulación prudencial y límites de exposición al sector público sobre Banco Ciudad', 3,
+   'El BCRA supervisa encajes, solvencia y operaciones de crédito del Banco Ciudad de Buenos Aires.',
+   'Ley 24.144, Art. 4 — Carta Orgánica del BCRA',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/542/norma.htm',
+   'InfoLEG / Ley 24.144'),
+
+  (141, 11, 317, 'normativa', 'regulacion_bancaria', FALSE,
+   'Regulación bancaria nacional y límites de asistencia crediticia al tesoro provincial cordobés', 3,
+   'El BCRA regula a Bancor fijando exigencias de capital, liquidez y topes de financiamiento al Estado provincial.',
+   'Ley 24.144, Art. 4 — Carta Orgánica del BCRA',
+   'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/542/norma.htm',
+   'InfoLEG / Ley 24.144'),
+
+  -- Poder interno dentro de PBA (203 -> 226/227/228)
+  (142, 233, 234, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'El Gobernador bonaerense designa y remueve al Director Ejecutivo de ARBA', 5,
+   'El Poder Ejecutivo de PBA controla directamente la agencia que recauda Ingresos Brutos, Inmobiliario y Automotores en la mayor provincia del país.',
+   'Constitución de la Provincia de Buenos Aires [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (143, 233, 312, 'designacion_remocion', 'mando_policia_provincial', FALSE,
+   'Conducción política y jefatura de la Policía de la Provincia de Buenos Aires (~90.000 efectivos)', 5,
+   'El Gobernador bonaerense conduce la mayor fuerza de seguridad subnacional de la Argentina con despliegue en los 135 partidos.',
+   'Constitución de la Provincia de Buenos Aires [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (144, 233, 311, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Conducción ejecutiva de la obra social estatal provincial (IOMA)', 4,
+   'El Ejecutivo de PBA designa autoridades del IOMA, administrando la mayor caja de salud provincial.',
+   'Ley Provincial PBA 6982 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (145, 233, 310, 'designacion_remocion', 'propuesta_acuerdo_legislatura', TRUE,
+   'Propuesta del Gobernador + acuerdo obligatorio del Senado bonaerense para el directorio de BAPRO', 4,
+   'La designación del presidente y directores del Banco Provincia requiere acuerdo del Senado provincial, reflejando negociaciones de poder legislativo bonaerense.',
+   'Carta Orgánica del Banco de la Provincia de Buenos Aires [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (146, 233, 313, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Subordinación orgánica de la auditoría interna provincial al propio Ejecutivo bonaerense', 4,
+   'El control interno bonaerense opera dentro de la estructura del Ejecutivo provincial, reduciendo su autonomía frente al gobernante.',
+   'Ley de Administración Financiera PBA 13.767 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (147, 233, 227, 'coercion_fiscal', 'coparticipacion_y_transferencias_municipales', FALSE,
+   'Coparticipación municipal (CUD) + transferencias discrecionales y convenios de obra en el Conurbano', 5,
+   'El Gobernador de PBA ejerce fuerte palanca fiscal sobre los intendentes del AMBA mediante fondos discrecionales de infraestructura, seguridad y asistencia financiera.',
+   'Ley Provincial PBA 10.559 (Coparticipación Municipal) [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (148, 233, 228, 'coercion_fiscal', 'coparticipacion_y_transferencias_municipales', FALSE,
+   'Coparticipación provincial + convenios de obra pública y asistencia a municipios del Interior PBA', 4,
+   'El Ejecutivo bonaerense condiciona presupuestos de capital y asistencia de caja a los municipios del interior provincial.',
+   'Ley Provincial PBA 10.559 (Coparticipación Municipal) [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (149, 233, 401, 'coercion_fiscal', 'palanca_fiscal_municipio_clave', FALSE,
+   'Coparticipación por CUD, obra provincial y convenios de seguridad en La Matanza', 4,
+   'El mayor municipio del país (La Matanza) mantiene interdependencia fiscal y política crítica con el Ejecutivo bonaerense.',
+   'Ley Provincial PBA 10.559 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (150, 233, 420, 'coercion_fiscal', 'palanca_fiscal_municipio_clave', FALSE,
+   'Asistencia provincial, capitalidad y obra pública en el Municipio de La Plata', 4,
+   'La capital bonaerense depende de acuerdos fiscales y transferencias de capital del Gobierno de la Provincia.',
+   'Ley Provincial PBA 10.559 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (151, 235, 233, 'contrapeso_veto', 'juicio_cuentas_responsabilidad_patrimonial', FALSE,
+   'Aprobación o desaprobación de cuentas con multas y cargos patrimoniales directos a funcionarios', 5,
+   'El Honorable Tribunal de Cuentas de PBA ejerce control externo constitucional con potestad sancionatoria patrimonial directa sobre el Ejecutivo bonaerense.',
+   'Constitución de la Provincia de Buenos Aires, Art. 159 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  (152, 235, 227, 'contrapeso_veto', 'juicio_cuentas_municipios', FALSE,
+   'Control externo obligatorio y cargos patrimoniales directos sobre los intendentes del Conurbano', 5,
+   'A diferencia de la AGN nacional, el Tribunal de Cuentas bonaerense puede formular cargos pecuniarios y multas ejecutables contra intendentes municipales.',
+   'Constitución de la Provincia de Buenos Aires, Art. 159; Ley Orgánica HTC [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial PBA'),
+
+  -- Poder interno en CABA (202), Córdoba (204), Santa Fe (205) y Mendoza (206)
+  (153, 230, 231, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'El Jefe de Gobierno porteño designa y remueve directamente al titular de AGIP', 4,
+   'El Ejecutivo de CABA conduce directamente la recaudación de Ingresos Brutos, ABL y Patentes porteños.',
+   'Constitución de la Ciudad Autónoma de Buenos Aires [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa local CABA'),
+
+  (154, 230, 316, 'designacion_remocion', 'mando_policia_provincial', FALSE,
+   'Conducción política y jefatura de la Policía de la Ciudad de Buenos Aires', 5,
+   'El Jefe de Gobierno porteño ejerce el mando político-operativo sobre la Policía de la Ciudad en territorio de la Capital Federal.',
+   'Ley CABA 5688 (Sistema Integral de Seguridad Pública) [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa local CABA'),
+
+  (155, 230, 315, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación directa del Síndico General de la Ciudad (control interno subordinado)', 4,
+   'La SGCBA depende del Jefe de Gobierno porteño, replicando el esquema de subordinación del control interno al Ejecutivo.',
+   'Constitución de la Ciudad Autónoma de Buenos Aires, Art. 133 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa local CABA'),
+
+  (156, 230, 314, 'designacion_remocion', 'propuesta_acuerdo_legislatura', TRUE,
+   'Propuesta del Jefe de Gobierno + acuerdo de la Legislatura porteña para el Banco Ciudad', 4,
+   'El directorio del Banco Ciudad requiere acuerdo de la Legislatura de CABA, introduciendo contrapeso parlamentario local.',
+   'Constitución de la Ciudad Autónoma de Buenos Aires [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa local CABA'),
+
+  (157, 232, 230, 'contrapeso_veto', 'control_externo_legislativo_local', FALSE,
+   'Auditoría externa dependiente de la Legislatura de CABA con conducción opositora', 4,
+   'La AGCBA controla la legalidad y gestión financiera del Gobierno porteño reportando a la Legislatura local.',
+   'Constitución de la Ciudad Autónoma de Buenos Aires, Art. 135 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa local CABA'),
+
+  (158, 236, 237, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Conducción ejecutiva directa de la recaudación tributaria provincial de Córdoba', 4,
+   'El Gobernador de Córdoba designa la conducción de la Dirección General de Rentas provincial.',
+   'Constitución de la Provincia de Córdoba [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Córdoba'),
+
+  (159, 236, 425, 'coercion_fiscal', 'coparticipacion_y_transferencias_municipales', FALSE,
+   'Coparticipación provincial, acuerdos fiscales y obra metropolitana en Córdoba Capital', 4,
+   'El Ejecutivo de Córdoba articula coparticipación provincial y obras estratégicas con el segundo municipio más poblado del país.',
+   'Constitución de la Provincia de Córdoba [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Córdoba'),
+
+  (160, 238, 236, 'contrapeso_veto', 'control_preventivo_juicio_cuentas', FALSE,
+   'Tribunal de Cuentas electivo por voto popular con control preventivo del gasto provincial', 5,
+   'En Córdoba el Tribunal de Cuentas es elegido directamente por la ciudadanía y cuenta con visación previa de actos de gasto del Ejecutivo.',
+   'Constitución de la Provincia de Córdoba, Art. 127 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Córdoba'),
+
+  (161, 239, 240, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Designación ejecutiva de la Administración Provincial de Impuestos de Santa Fe', 4,
+   'El Gobernador santafesino designa la conducción de API, encargada de recaudar los tributos provinciales.',
+   'Constitución de la Provincia de Santa Fe [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Santa Fe'),
+
+  (162, 239, 429, 'coercion_fiscal', 'coparticipacion_y_transferencias_municipales', FALSE,
+   'Coparticipación provincial, seguridad y financiamiento de obra pública en Rosario', 4,
+   'El Ejecutivo de Santa Fe incide decisivamente en las finanzas, seguridad y transporte de la Municipalidad de Rosario.',
+   'Constitución de la Provincia de Santa Fe [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Santa Fe'),
+
+  (163, 241, 239, 'contrapeso_veto', 'juicio_cuentas_responsabilidad_patrimonial', FALSE,
+   'Control externo de legalidad, observaciones legales y juicio de cuentas en Santa Fe', 4,
+   'El Tribunal de Cuentas de Santa Fe audita al Ejecutivo provincial y formula cargos patrimoniales por desvíos contables.',
+   'Constitución de la Provincia de Santa Fe, Art. 81 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Santa Fe'),
+
+  (164, 242, 243, 'designacion_remocion', 'nombramiento_remocion_directa', FALSE,
+   'Conducción ejecutiva de la Administración Tributaria Mendoza (ATM)', 4,
+   'El Gobernador de Mendoza designa la conducción tributaria y catastral provincial.',
+   'Constitución de la Provincia de Mendoza [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Mendoza'),
+
+  (165, 242, 435, 'coercion_fiscal', 'coparticipacion_y_transferencias_municipales', FALSE,
+   'Régimen provincial de coparticipación municipal y obra en la Ciudad de Mendoza', 3,
+   'El Ejecutivo mendocino distribuye coparticipación y financiamiento de capital hacia los departamentos municipales.',
+   'Constitución de la Provincia de Mendoza [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Mendoza'),
+
+  (166, 244, 242, 'contrapeso_veto', 'juicio_cuentas_responsabilidad_patrimonial', FALSE,
+   'Juicio de cuentas constitucional independiente sobre Ejecutivo y municipios mendocinos', 4,
+   'El Tribunal de Cuentas de Mendoza (rango constitucional) examina y aprueba o desaprueba cuentas con cargos directos a responsables.',
+   'Constitución de la Provincia de Mendoza, Art. 181 [VERIFICAR NORMATIVA]',
+   NULL,
+   'Normativa provincial Mendoza'),
+
+  -- ==========================================================================
+  -- 10. EXPANSIÓN SUPRANACIONAL COMPLETA (11 ORGANISMOS EXTERNOS — IDs 167..175)
+  -- ==========================================================================
+  (167, 62, 3, 'influencia_externa', 'presion_reforma_penal_antilavado', TRUE,
+   'Exigencia de reformas penales y registros de beneficiarios finales aprobadas por el Congreso', 5,
+   'Las rondas de evaluación mutua del GAFI presionan directamente al Congreso Nacional para sancionar reformas antilavado (ej. Ley 27.739) bajo riesgo de sanciones financieras.',
+   '40 Recomendaciones del GAFI; Ley 27.739',
+   'https://www.fatf-gafi.org/',
+   'Portal institucional GAFI'),
+
+  (168, 64, 4, 'influencia_externa', 'credito_puente_y_condicionalidad', FALSE,
+   'Líneas de liquidez de corto plazo y financiamiento multilateral para pagos soberanos e infraestructura', 4,
+   'CAF actúa como prestamista regional clave para sostener reservas y financiar obra pública estratégica bajo convenios crediticios.',
+   'Convenio Constitutivo de CAF',
+   'https://www.caf.com/',
+   'Portal institucional CAF'),
+
+  (169, 64, 200, 'influencia_externa', 'credito_subnacional_condicionado', TRUE,
+   'Financiamiento de infraestructura provincial sujeto a contragarantía de coparticipación y aval nacional', 4,
+   'CAF financia proyectos provinciales de agua, rutas y energía exigiendo avales soberanos del Estado Nacional y metas de ejecución.',
+   'Convenio Constitutivo de CAF',
+   'https://www.caf.com/',
+   'Portal institucional CAF'),
+
+  (170, 119, 23, 'influencia_externa', 'disciplinas_comercio_multilateral', FALSE,
+   'Acuerdos vinculantes de aranceles, subsidios y paneles de solución de diferencias comerciales', 4,
+   'La OMC limita márgenes de restricciones cuantitativas, licencias no automáticas y aranceles mediante fallos vinculantes que autorizan represalias comerciales.',
+   'Acuerdo de Marrakech — Ley 24.425',
+   'https://www.wto.org/',
+   'Portal institucional OMC'),
+
+  (171, 119, 79, 'influencia_externa', 'disciplinas_comercio_multilateral', FALSE,
+   'Reglas multilaterales que restringen licencias de importación, cupos y medidas antidumping', 4,
+   'Las normas y paneles de la OMC condicionan directamente las regulaciones de comercio exterior emitidas por la Secretaría de Industria y Comercio.',
+   'Acuerdo de Marrakech — Ley 24.425',
+   'https://www.wto.org/',
+   'Portal institucional OMC'),
+
+  (172, 120, 22, 'influencia_externa', 'reglamento_sanitario_internacional', FALSE,
+   'Estándares epidemiológicos y protocolos vinculantes de emergencias sanitarias internacionales', 3,
+   'OMS/OPS fija protocolos sanitarios, vigilancia epidemiológica y criterios técnicos que orientan resoluciones del Ministerio de Salud.',
+   'Constitución de la OMS y Reglamento Sanitario Internacional',
+   'https://www.who.int/',
+   'Portal institucional OMS/OPS'),
+
+  (173, 121, 94, 'influencia_externa', 'auditorias_seguridad_aeronautica', FALSE,
+   'Auditorías USOAP obligatorias: incumplimientos degradan categoría aérea y bloquean vuelos internacionales', 4,
+   'La OACI audita la autoridad aeronáutica argentina (ANAC); observaciones críticas afectan habilitaciones de aerolíneas y conectividad aérea internacional.',
+   'Convenio de Chicago sobre Aviación Civil Internacional',
+   'https://www.icao.int/',
+   'Portal institucional OACI'),
+
+  (174, 122, 4, 'influencia_externa', 'hoja_ruta_adhesion_ocde', TRUE,
+   'Evaluaciones de comités técnicos en política fiscal, estadísticas, gobernanza y transparencia', 4,
+   'La Hoja de Ruta de Adhesión a la OCDE impulsa reformas regulatorias, estadísticas y de integridad pública para alinear estándares argentinos.',
+   'Hoja de Ruta de Adhesión Argentina–OCDE',
+   'https://www.oecd.org/',
+   'Portal institucional OCDE'),
+
+  (175, 122, 24, 'influencia_externa', 'estandares_gobernanza_regulatoria', FALSE,
+   'Revisión por pares de mejora regulatoria, simplificación estatal y buenas prácticas de gestión', 3,
+   'Los comités de gobernanza pública de la OCDE proveen marcos de evaluación y reforma administrativa adoptados por el Ministerio de Desregulación.',
+   'Hoja de Ruta de Adhesión Argentina–OCDE',
+   'https://www.oecd.org/',
+   'Portal institucional OCDE')
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(

@@ -121,31 +121,56 @@
             <span class="floating-label">Dimensiones</span>
             <label class="layer-toggle dim-toggle-normativa">
               <input type="checkbox" value="normativa" checked />
-              <span class="layer-dot"></span>
+              <span class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 2.5h7.5L13 5v8.5H3z" />
+                  <path d="M5.5 7.5h5M5.5 10.5h3.5" />
+                </svg>
+              </span>
               <span>Normativa y Códigos</span>
               <span class="layer-count" data-count-dim="normativa">0</span>
             </label>
             <label class="layer-toggle dim-toggle-designacion_remocion">
               <input type="checkbox" value="designacion_remocion" checked />
-              <span class="layer-dot"></span>
+              <span class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5.2" cy="8" r="2.6" />
+                  <path d="M7.8 8h6M11.5 8v2.2M13.6 8v1.6" />
+                </svg>
+              </span>
               <span>Designación / Remoción</span>
               <span class="layer-count" data-count-dim="designacion_remocion">0</span>
             </label>
             <label class="layer-toggle dim-toggle-contrapeso_veto">
               <input type="checkbox" value="contrapeso_veto" checked />
-              <span class="layer-dot"></span>
+              <span class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 2 3 4v4.2c0 3 2.1 5 5 5.8 2.9-.8 5-2.8 5-5.8V4z" />
+                  <path d="M6 8h4" />
+                </svg>
+              </span>
               <span>Contrapesos y Veto</span>
               <span class="layer-count" data-count-dim="contrapeso_veto">0</span>
             </label>
             <label class="layer-toggle dim-toggle-coercion_fiscal">
               <input type="checkbox" value="coercion_fiscal" checked />
-              <span class="layer-dot"></span>
+              <span class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 1.8v12.4M10.8 4.4c0-1.1-1.2-1.8-2.8-1.8s-2.8.7-2.8 1.8c0 2.4 5.6 1.6 5.6 4.4 0 1.2-1.2 2-2.8 2s-2.8-.8-2.8-2" />
+                </svg>
+              </span>
               <span>Palanca Fiscal</span>
               <span class="layer-count" data-count-dim="coercion_fiscal">0</span>
             </label>
             <label class="layer-toggle dim-toggle-influencia_externa">
               <input type="checkbox" value="influencia_externa" checked />
-              <span class="layer-dot"></span>
+              <span class="layer-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="5.6" />
+                  <ellipse cx="8" cy="8" rx="2.5" ry="5.6" />
+                  <path d="M2.6 8h10.8" />
+                </svg>
+              </span>
               <span>Presión Externa</span>
               <span class="layer-count" data-count-dim="influencia_externa">0</span>
             </label>
@@ -162,6 +187,16 @@
                 </button>
               </div>
             </div>
+
+            <div class="ratification-filter" role="group" aria-label="Lentes temáticos de poder">
+              <span class="floating-label">Lente de vista</span>
+              <div class="lens-pills">
+                <button type="button" class="lens-pill is-active" data-lens="macro">Macro</button>
+                <button type="button" class="lens-pill" data-lens="ejecutivo">Ejecutivo y Cajas</button>
+                <button type="button" class="lens-pill" data-lens="federal">Tensión Federal</button>
+                <button type="button" class="lens-pill" data-lens="externa">Supranacional</button>
+              </div>
+            </div>
           </div>
 
           <!-- CONTROLES DE ZOOM Y VISTA -->
@@ -174,20 +209,20 @@
             </button>
             <button type="button" id="btn-fit" class="zoom-text-btn" title="Centrar vista">Centrar</button>
             <button type="button" id="btn-toggle-network" class="zoom-text-btn" title="Ver la red completa de todos los actores con relaciones de poder">
-              <span id="label-toggle-network">Red completa de poder</span>
+              <span id="label-toggle-network">Red completa</span>
             </button>
           </div>
 
           <!-- LEYENDA COMPACTA -->
-          <div class="floating-legend" aria-label="Referencias visuales">
+          <div class="floating-legend power-legend" aria-label="Referencias visuales">
             <div class="legend-item">
               <span class="legend-line-solid"></span>
-              <span>Aplica directo</span>
+              <span>Directo</span>
             </div>
             <span class="legend-sep">|</span>
             <div class="legend-item">
               <span class="legend-line-dashed"></span>
-              <span>Requiere ratificación</span>
+              <span>Ratificación</span>
             </div>
             <span class="legend-sep">|</span>
             <div class="legend-item">
